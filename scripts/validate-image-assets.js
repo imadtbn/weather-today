@@ -94,7 +94,7 @@ function walkHtml(directory) {
     if (entry.name === ".git" || entry.name === "node_modules") continue;
     const absolute = path.join(directory, entry.name);
     if (entry.isDirectory()) walkHtml(absolute);
-    else if (entry.isFile() && entry.name.endsWith(".html")) {
+    else if (entry.isFile() && entry.name.endsWith(".html") && !entry.name.endsWith(".template.html")) {
       const html = fs.readFileSync(absolute, "utf8");
       for (const match of html.matchAll(/\bsrc\s*=\s*["']([^"']+)["']/gi)) {
         const src = match[1];

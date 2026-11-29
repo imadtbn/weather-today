@@ -101,9 +101,6 @@ function walkHtml(directory) {
         if (!/\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i.test(src)) continue;
         let candidate = src;
         if (!/^(?:https?:)?\/\//i.test(candidate) && !candidate.startsWith("data:")) {
-          if (!candidate.startsWith("/") && !candidate.startsWith(BASE_PATH)) {
-            candidate = path.posix.join(path.relative(ROOT, path.dirname(absolute)).replace(/\\/g, "/"), candidate);
-          }
           let relative = candidate.split(/[?#]/, 1)[0];
           try { relative = decodeURIComponent(relative); }
           catch { fail(path.relative(ROOT, absolute) + ": malformed image URL: " + src); continue; }

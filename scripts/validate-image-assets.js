@@ -104,8 +104,14 @@ function walkHtml(directory) {
           if (!candidate.startsWith("/") && !candidate.startsWith(BASE_PATH)) {
             candidate = path.posix.join(path.relative(ROOT, path.dirname(absolute)).replace(/\\/g, "/"), candidate);
           }
-          const relative = localImagePath(candidate);
-          if (relative !== null && !exactImages.has(relative)) {
+          let relative = candidate.split(/[?#]/, 1)[0];
+          try { relative = decodeURIComponent(relative); }
+          catch { fail(path.relative(ROOT, absolute) + ": malformed image URL: " + src); continue; }
+          if (relative.startsWith(BASE_PATH)) relative = relative.slice(BASE_PATH.length);
+          else if (relative.startsWith("/")) relative = relative.slice(1);
+          else relative = path.posix.join(path.relative(ROOT, path.dirname(absolute)).replace(/\\\\/g, "/"), relative);
+          relative = path.posix.normalize(relative.replace(/\\\\/g, "/"));
+          if (relative.startsWith("../") || relative === ".." || !fs.existsSync(path.join(ROOT, relative))) {
             fail(path.relative(ROOT, absolute) + ": broken local image src: " + src);
           }
         }

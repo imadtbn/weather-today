@@ -26,6 +26,8 @@ jobs:
         run: node scripts/build.js
       - name: Generate and validate PWA offline precache
         run: node scripts/generate-precache-manifest.js
+      - name: Validate local image assets and capital photo fallbacks
+        run: node scripts/validate-image-assets.js
       - name: Validate generated city pages, SEO, ads and sitemap
         run: node scripts/validate-static-build.js
       - name: Commit generated pages on main pushes only

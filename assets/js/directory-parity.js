@@ -49,6 +49,8 @@ const makeCard = ({ href, label, meta, title, image, imageAlt, phone, scene = "c
   const media = document.createElement("span");
   media.className = "directory-card__media";
   const showIllustration = () => {
+    if (media.dataset.imageState === "fallback") return;
+    media.dataset.imageState = "fallback";
     media.classList.add("is-photo-missing");
     media.replaceChildren(createPlaceIllustration(scene, title, "الطقس"));
   };
@@ -63,7 +65,12 @@ const makeCard = ({ href, label, meta, title, image, imageAlt, phone, scene = "c
       photo.loading = "lazy";
       photo.decoding = "async";
       photo.referrerPolicy = "no-referrer";
+      photo.addEventListener("load", () => {
+        media.dataset.imageState = "loaded";
+        media.classList.remove("is-photo-missing");
+      }, { once: true });
       photo.addEventListener("error", showIllustration, { once: true });
+      media.dataset.imageState = "loading";
       media.append(photo);
     } catch {
       showIllustration();

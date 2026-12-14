@@ -1,16 +1,21 @@
 {
   "name": "Weather Today | الطقس اليوم",
   "short_name": "الطقس اليوم",
-  "description": "توقعات الطقس والمناخ لولايات الجزائر وعواصم العالم",
+  "description": "حالة الطقس الآن والتوقعات اليومية والساعية والأسبوعية للمدن حول العالم.",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f0e6",
+  "background_color": "#071c2c",
   "theme_color": "#0c5b8c",
-  "lang": "ar",
-  "dir": "rtl",
+  "orientation": "portrait-primary",
   "icons": [
-    { "src": "assets/icon.svg", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }

@@ -30,6 +30,10 @@ jobs:
         run: node scripts/validate-image-assets.js
       - name: Validate generated city pages, SEO, ads and sitemap
         run: node scripts/validate-static-build.js
+      - name: Run comprehensive repository verification
+        run: python3 scripts/test_suite.py
+      - name: Validate local HTML, CSS and service-worker references
+        run: python3 scripts/check_site_integrity.py
       - name: Commit generated pages on main pushes only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

@@ -21,7 +21,7 @@ function readTheme() {
     const saved = localStorage.getItem("theme");
     if (saved === "dark" || saved === "light") return saved;
   } catch {}
-  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "light"; // Respect the manual theme toggle instead of forcing the OS preference.
 }
 
 function setTheme(theme) {

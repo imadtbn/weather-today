@@ -9,6 +9,25 @@ const fail = message => { console.error("BUILD VALIDATION FAILED:", message); pr
 const cities = readJson("data/cities.json");
 const world = readJson("data/world-capitals.json");
 const arab = readJson("data/arab-capitals.json");
+
+const searchIndex = readJson("data/search-index.json");
+const expectedSearchEntries = cities.length + world.length;
+if (searchIndex.length !== expectedSearchEntries) {
+  fail("Global search index count mismatch: expected " + expectedSearchEntries + ", found " + searchIndex.length);
+}
+for (const city of arab) {
+  const match = searchIndex.find(entry => entry.id === "capital:" + city.slug);
+  if (!match || match.type !== "arab-capital") fail("Arab capital missing or misclassified in global search: " + city.slug);
+}
+for (const type of ["wilaya", "arab-capital", "capital"]) {
+  if (!searchIndex.some(entry => entry.type === type)) fail("Global search index is missing type: " + type);
+}
+for (const entry of searchIndex) {
+  if (!entry.name || !entry.url || !Number.isFinite(entry.lat) || !Number.isFinite(entry.lon)) {
+    fail("Invalid global search entry: " + (entry.id || "unknown"));
+  }
+}
+
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const manifest = readJson("precache-manifest.json");
 const expectedRoutes = 12 + cities.length + world.length;
@@ -69,6 +88,10 @@ for (const page of pageSets) {
   if ((html.match(/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/gi) || []).length !== 1) fail("AdSense loader must appear exactly once: " + page.route);
   if (!html.includes('data-ad-slot="7867079394"') || !html.includes('data-ad-slot="3143411927"')) fail("Expected AdSense placements missing: " + page.route);
   if (!html.includes("assets/js/pages.js") || !html.includes("assets/js/site.js")) fail("Shared page runtime missing: " + page.route);
+}
+const globalWeatherPage = fs.readFileSync(path.join(ROOT, "global-weather/index.html"), "utf8");
+if (!globalWeatherPage.includes('id="global-search"') || !globalWeatherPage.includes('name="q"')) {
+  fail("Global weather page is missing its server-rendered universal search form.");
 }
 for (const folder of ["agriculture-weather", "climate-observatory", "global-weather", "map", "marine"]) {
   const file = path.join(ROOT, folder, "index.html");

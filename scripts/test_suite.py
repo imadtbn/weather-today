@@ -44,14 +44,14 @@ assert os.path.exists(world_file), "Missing data/world-capitals.json"
 with open(world_file, "r", encoding="utf-8") as f:
     world_capitals = json.load(f)
 assert len(world_capitals) >= 150, f"Expected a complete multi-continent capital dataset, got {len(world_capitals)}"
-assert {row["continent"] for row in world_capitals} == {"africa", "europe", "america", "asia"}
+assert {row["continent"] for row in world_capitals} == {"africa", "europe", "america", "asia", "oceania"}
 assert len({row["slug"] for row in world_capitals}) == len(world_capitals), "Duplicate global capital slugs"
-assert not ({row["slug"] for row in world_capitals} & {row["slug"] for row in capitals}), "Arab capitals must be reused from the Arab capitals source, not duplicated in the global source"
+assert {row["slug"] for row in capitals} <= {row["slug"] for row in world_capitals}, "All Arab capitals must be represented in the global-capital dataset"
 
 for row in world_capitals:
     assert row["country"] and row["capital"] and row["englishName"] and row["countryCode"]
     assert -90 <= row["latitude"] <= 90 and -180 <= row["longitude"] <= 180
-print(f"✓ Confirmed {len(world_capitals)} global capitals across four continents.")
+print(f"✓ Confirmed {len(world_capitals)} global capitals across five continents.")
 
 
 # 3. Verify Key Pages
@@ -121,6 +121,12 @@ with open("service-worker.js", "r", encoding="utf-8") as f:
     worker = f.read()
     assert 'key.startsWith(CACHE_PREFIX)' in worker
     assert 'weather-today-cache-' in worker
-    assert '"./data/world-capitals.json"' in worker
+    assert 'precache-manifest.json' in worker
+
+with open("precache-manifest.json", "r", encoding="utf-8") as f:
+    precache = json.load(f)
+    assets = set(precache.get("assets", []))
+    assert "./data/world-capitals.json" in assets, "World capitals dataset must be precached"
+    assert "./data/search-index.json" in assets, "Unified search index must be precached"
 print("✓ Weather Today branding, GitHub Pages SEO, sitemap, robots, and scoped cache checks passed.")
 print("\nAll verification tests passed with 100% success!")

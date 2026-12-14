@@ -73,45 +73,6 @@ const arabCapitalGeography = {
 };
 
 
-const const searchIndex = [
-  ...cities.map((c) => ({
-    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
-    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
-    country: "الجزائر", region: c.region || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "weather/" + c.slug + "/"
-  })),
-  ...worldCapitals.map((c) => ({
-    id: "capital:" + c.slug, type: "capital",
-    name: c.capital || c.name, latin: c.englishName || c.slug,
-    aliases: [c.englishName].filter(Boolean),
-    country: c.country || "", continent: c.continentName || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "world-capitals/" + c.slug + "/"
-  }))
-];
-fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
-console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`); = [
-  ...cities.map((c) => ({
-    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
-    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
-    country: "الجزائر", region: c.region || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "weather/" + c.slug + "/"
-  })),
-  ...worldCapitals.map((c) => ({
-    id: "capital:" + c.slug, type: "capital",
-    name: c.capital || c.name, latin: c.englishName || c.slug,
-    aliases: [c.englishName].filter(Boolean),
-    country: c.country || "", continent: c.continentName || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "world-capitals/" + c.slug + "/"
-  }))
-];
-fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
-console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`);
-
-
 const continentNames = { africa: 'إفريقيا', europe: 'أوروبا', america: 'الأمريكتان', asia: 'آسيا', oceania: 'أوقيانوسيا' };
 const worldCapitals = worldCapitalRows.map(city => {
   const geography = arabCapitalGeography[city.slug];
@@ -119,6 +80,45 @@ const worldCapitals = worldCapitalRows.map(city => {
   const [continent, countryCode] = geography;
   return { ...city, continent, continentName: continentNames[continent], countryCode: countryCode || city.countryCode };
 });
+
+// Build one searchable directory from every supported local dataset.
+// The 195 world-capital records already include the 22 Arab capitals.
+const arabCapitalBySlug = new Map(capitals.map((city) => [city.slug, city]));
+const searchIndex = [
+  ...cities.map((city) => ({
+    id: "wilaya:" + city.slug,
+    type: "wilaya",
+    name: city.name,
+    latin: city.name_en || city.slug,
+    aliases: [city.name_fr, city.name_en, String(city.code || ""), String(city.phone_code || "")].filter(Boolean),
+    country: "الجزائر",
+    region: city.region || "",
+    lat: city.latitude,
+    lon: city.longitude,
+    url: SITE_URL + "weather/" + city.slug + "/"
+  })),
+  ...worldCapitals.map((city) => {
+    const arabRecord = arabCapitalBySlug.get(city.slug);
+    return {
+      id: "capital:" + city.slug,
+      type: arabRecord ? "arab-capital" : "capital",
+      name: city.capital || city.name || city.englishName,
+      latin: city.englishName || city.slug,
+      aliases: [arabRecord?.capital, city.countryCode, city.countryPhone, arabRecord?.countryPhone].filter(Boolean),
+      country: city.country || arabRecord?.country || "",
+      continent: city.continentName || "",
+      lat: city.latitude,
+      lon: city.longitude,
+      url: SITE_URL + "world-capitals/" + city.slug + "/"
+    };
+  })
+];
+if (new Set(searchIndex.map((entry) => entry.id)).size !== searchIndex.length) {
+  throw new Error("Global search index contains duplicate IDs.");
+}
+fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
+console.log("Generated data/search-index.json with " + searchIndex.length + " unique location entries.");
+
 if (new Set(worldCapitals.map(city => city.slug)).size !== worldCapitals.length) {
   throw new Error('World capital slugs must be unique.');
 }
@@ -1404,32 +1404,3 @@ console.log('Build completed successfully!');
   console.log('Applied AdSense placements to ' + updated +
     ' HTML pages (where matching hero/footer landmarks exist).');
 }
-
-
-// حقن محرك البحث الموحد
-if (!html.includes('assets/js/universal-search.js') && html.includes('</body>')) {
-  const bodyAt = html.toLowerCase().lastIndexOf('</body>');
-  html = html.slice(0, bodyAt) +
-    '  <script type="module" src="' + jsSrc.replace('adsense.js', 'universal-search.js') + '"></script>\n' +
-    html.slice(bodyAt);
-  changed = true;
-}
-// Twitter Card للصفحات الناقصة
-if (!html.includes('twitter:card')) {
-  const headAt = html.toLowerCase().indexOf('</head>');
-  const titleMatch = html.match(/<title>([^<]*)<\/title>/i);
-  if (headAt >= 0) {
-    html = html.slice(0, headAt) +
-      '  <meta name="twitter:card" content="summary_large_image">\n' +
-      (titleMatch ? '  <meta name="twitter:title" content="' + titleMatch[1].replace(/"/g, '&quot;') + '">\n' : '') +
-      html.slice(headAt);
-    changed = true;
-  }
-}
-// lazy-load للصور (مع استبعاد شعار الهيدر)
-const beforeLazy = html;
-html = html.replace(/<img(?![^>]*loading=)(?![^>]*favicon\.svg)([^>]*)>/gi,
-  '<img loading="lazy" decoding="async"$1>');
-if (html !== beforeLazy) changed = true;
-
-

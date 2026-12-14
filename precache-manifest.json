@@ -31,6 +31,7 @@
     "./assets/js/share-export-parity.js",
     "./assets/js/site.js",
     "./assets/js/universal-search.js",
+    "./assets/js/weather-insights-plus.js",
     "./climate-observatory/index.html",
     "./data/arab-capitals.json",
     "./data/cities.json",

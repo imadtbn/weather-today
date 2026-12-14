@@ -1317,3 +1317,42 @@ console.log('Build completed successfully!');
   console.log('Applied AdSense placements to ' + updated +
     ' HTML pages (where matching hero/footer landmarks exist).');
 }
+
+
+const const searchIndex = [
+  ...cities.map((c) => ({
+    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
+    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
+    country: "الجزائر", region: c.region || "",
+    lat: c.latitude, lon: c.longitude,
+    url: SITE_URL + "weather/" + c.slug + "/"
+  })),
+  ...worldCapitals.map((c) => ({
+    id: "capital:" + c.slug, type: "capital",
+    name: c.capital || c.name, latin: c.englishName || c.slug,
+    aliases: [c.englishName].filter(Boolean),
+    country: c.country || "", continent: c.continentName || "",
+    lat: c.latitude, lon: c.longitude,
+    url: SITE_URL + "world-capitals/" + c.slug + "/"
+  }))
+];
+fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
+console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`); = [
+  ...cities.map((c) => ({
+    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
+    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
+    country: "الجزائر", region: c.region || "",
+    lat: c.latitude, lon: c.longitude,
+    url: SITE_URL + "weather/" + c.slug + "/"
+  })),
+  ...worldCapitals.map((c) => ({
+    id: "capital:" + c.slug, type: "capital",
+    name: c.capital || c.name, latin: c.englishName || c.slug,
+    aliases: [c.englishName].filter(Boolean),
+    country: c.country || "", continent: c.continentName || "",
+    lat: c.latitude, lon: c.longitude,
+    url: SITE_URL + "world-capitals/" + c.slug + "/"
+  }))
+];
+fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
+console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`);

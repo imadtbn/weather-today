@@ -1368,6 +1368,34 @@ console.log('Build completed successfully!');
       }
     }
 
+
+        // === ترقية Weather Today: بحث عالمي + Twitter Cards + lazy-load ===
+    if (!html.includes('assets/js/universal-search.js')) {
+      const usSrc = jsSrc.replace('adsense.js', 'universal-search.js');
+      const bodyAt2 = html.toLowerCase().lastIndexOf('</body>');
+      if (bodyAt2 >= 0) {
+        html = html.slice(0, bodyAt2) +
+          '  <script type="module" src="' + usSrc + '"></script>\n' +
+          html.slice(bodyAt2);
+        changed = true;
+      }
+    }
+
+    if (!html.includes('name="twitter:card"')) {
+      const headEnd = html.toLowerCase().indexOf('</head>');
+      if (headEnd >= 0) {
+        html = html.slice(0, headEnd) +
+          '  <meta name="twitter:card" content="summary_large_image">\n' +
+          html.slice(headEnd);
+        changed = true;
+      }
+    }
+
+    const lazyBefore = html;
+    html = html.replace(/<img\b(?![^>]*\bloading=)(?![^>]*favicon\.svg)/gi, '<img loading="lazy"');
+    if (html !== lazyBefore) changed = true;
+
+    
     if (changed) {
       fs.writeFileSync(filePath, html, 'utf8');
       updated++;

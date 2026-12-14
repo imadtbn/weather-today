@@ -1,3 +1,47 @@
+
+/* ===== Phase 0/1: Accessibility + Search UI tokens ===== */
+:root {
+  --ws-accent: #0c5b8c;
+  --ws-surface: #ffffff;
+  --ws-text: #1c2b33;
+  --ws-muted: #5a6b75;
+  --ws-border: #dfe7ec;
+  --ws-radius: .75rem;
+}
+html[data-theme="dark"] {
+  --ws-surface: #16222c;
+  --ws-text: #e8eef2;
+  --ws-muted: #9db0bc;
+  --ws-border: #2b3c49;
+}
+:focus-visible { outline: 3px solid var(--ws-accent); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+.global-search { position: relative; display: flex; align-items: center; margin-inline-start: auto; }
+.global-search input { width: min(260px, 42vw); padding: .5rem .9rem; border: 1px solid var(--ws-border);
+  border-radius: 999px; background: var(--ws-surface); color: var(--ws-text); font: inherit; }
+.global-search button { position: absolute; inset-inline-end: 6px; border: 0; background: none;
+  color: var(--ws-accent); cursor: pointer; padding: .35rem; }
+.ws-listbox { position: absolute; top: calc(100% + .3rem); inset-inline: 0; z-index: 80;
+  margin: 0; padding: .3rem; list-style: none; max-height: 320px; overflow: auto;
+  background: var(--ws-surface); color: var(--ws-text); border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius); box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+.ws-listbox li[aria-selected="true"] { background: rgba(12,91,140,.14); }
+.ws-option { display: flex; justify-content: space-between; gap: .8rem; padding: .55rem .7rem;
+  border-radius: .5rem; color: inherit; text-decoration: none; }
+.ws-name { font-weight: 600; } .ws-meta { color: var(--ws-muted); font-size: .8rem; white-space: nowrap; }
+.ws-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 720px) { .global-search { order: 5; width: 100%; margin: .4rem 0 0; }
+  .global-search input { width: 100%; } }
+/* بطاقات المرحلة 3 */
+#weather-insights-plus { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,230px),1fr)); gap: 1rem; margin-top: 1rem; }
+.aqi-value, .uv-value { font-size: 2rem; font-weight: 800; margin: .2rem 0; }
+.aqi-pollutants { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .9rem; display: grid; gap: .2rem; }
+.insight-loading { grid-column: 1/-1; color: var(--ws-muted); }
+
+
+
 @charset "UTF-8";
 @import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css");
 :root{color-scheme:light;--page:#f5f0e6;--surface:#fffdf8;--surface-soft:#edf3f1;--ink:#132a38;--muted:#536d78;--line:#d4ddd9;--blue:#0c5b8c;--green:#24765b;--gold:#d9a84e;--shadow:0 18px 50px rgba(19,42,56,.08);font-family:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif}

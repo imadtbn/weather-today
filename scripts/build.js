@@ -1271,6 +1271,7 @@ console.log('Build completed successfully!');
       .split(path.sep).filter(Boolean).length;
     const rel = depth ? '../'.repeat(depth) : './';
     const cssHref = rel + 'assets/css/adsense.css';
+    const refreshCssHref = rel + 'assets/css/refresh.css';
     const jsSrc = rel + 'assets/js/adsense.js';
     let changed = false;
 
@@ -1301,6 +1302,27 @@ console.log('Build completed successfully!');
         '  <link rel="stylesheet" href="' + cssHref + '">' + '\n' +
         html.slice(headAt);
       changed = true;
+    }
+
+    // Apply the shared visual system after page-specific styles on every route.
+    const refreshHeadAt = html.toLowerCase().indexOf('</head>');
+    if (!html.includes('assets/css/refresh.css') && refreshHeadAt >= 0) {
+      html = html.slice(0, refreshHeadAt) +
+        '  <link rel="stylesheet" href="' + refreshCssHref + '">' + '\n' +
+        html.slice(refreshHeadAt);
+      changed = true;
+    }
+
+    // Warm up third-party origins without making their scripts blocking.
+    if (!html.includes('rel="preconnect" href="https://www.googletagmanager.com"')) {
+      const preconnect = '  <link rel="preconnect" href="https://www.googletagmanager.com">\n' +
+        '  <link rel="preconnect" href="https://pagead2.googlesyndication.com">\n';
+      const headStart = html.toLowerCase().indexOf('<head>');
+      if (headStart >= 0) {
+        const insertAt = headStart + '<head>'.length;
+        html = html.slice(0, insertAt) + '\n' + preconnect + html.slice(insertAt);
+        changed = true;
+      }
     }
 
     if (!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) {

@@ -48,7 +48,15 @@ const makeCard = ({ href, label, meta, title, image, imageAlt, phone, scene = "c
   link.setAttribute("aria-label", label);
   const media = document.createElement("span");
   media.className = "directory-card__media";
+  let photoElement = null;
+  let originalImageUrl = "";
+  let hasWebpCandidate = false;
   const showIllustration = () => {
+    if (photoElement && hasWebpCandidate && !photoElement.dataset.originalFallback) {
+      photoElement.dataset.originalFallback = "true";
+      photoElement.src = originalImageUrl;
+      return;
+    }
     if (media.dataset.imageState === "fallback") return;
     media.dataset.imageState = "fallback";
     media.classList.add("is-photo-missing");
@@ -56,14 +64,15 @@ const makeCard = ({ href, label, meta, title, image, imageAlt, phone, scene = "c
   };
   if (typeof image === "string" && image.trim()) {
     const photo = document.createElement("img");
+    photoElement = photo;
     photo.className = "directory-card__photo";
     try {
       const imageUrl = new URL(image.trim(), document.baseURI);
       if (!["http:", "https:"].includes(imageUrl.protocol)) throw new Error("Unsupported image URL");
-      const originalImageUrl = imageUrl.href;
+      originalImageUrl = imageUrl.href;
       const optimizedImageUrl = new URL(originalImageUrl);
       const imageMatch = optimizedImageUrl.pathname.match(/^(.*)\/images\/([^/]+)\.(?:jpe?g|png)$/i);
-      const hasWebpCandidate = Boolean(imageMatch);
+      hasWebpCandidate = Boolean(imageMatch);
       if (hasWebpCandidate) {
         optimizedImageUrl.pathname = imageMatch[1] + "/images/optimized/" + imageMatch[2] + ".webp";
       }
@@ -77,14 +86,9 @@ const makeCard = ({ href, label, meta, title, image, imageAlt, phone, scene = "c
         media.dataset.imageState = "loaded";
         media.classList.remove("is-photo-missing");
       }, { once: true });
-      photo.addEventListener("error", () => {
-        if (hasWebpCandidate && photo.dataset.originalFallback !== "true") {
-          photo.dataset.originalFallback = "true";
-          photo.src = originalImageUrl;
-          return;
-        }
-        showIllustration();
-      }, { once: true });
+      // Optimized WebP assets are generated and validated during the build;
+      // a failed request should immediately render the accessible illustration.
+      photo.addEventListener("error", showIllustration, { once: true });
       media.dataset.imageState = "loading";
       media.append(photo);
     } catch {

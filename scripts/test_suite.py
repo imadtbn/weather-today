@@ -51,7 +51,7 @@ assert {row["slug"] for row in capitals} <= {row["slug"] for row in world_capita
 for row in world_capitals:
     assert row["country"] and row["capital"] and row["englishName"] and row["countryCode"]
     assert -90 <= row["latitude"] <= 90 and -180 <= row["longitude"] <= 180
-print(f"✓ Confirmed {len(world_capitals)} global capitals across four continents.")
+print(f"✓ Confirmed {len(world_capitals)} global capitals across five continents.")
 
 
 # 3. Verify Key Pages

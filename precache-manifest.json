@@ -30,6 +30,7 @@
     "./assets/js/place-illustration.js",
     "./assets/js/share-export-parity.js",
     "./assets/js/site.js",
+    "./assets/js/universal-search.js",
     "./climate-observatory/index.html",
     "./data/arab-capitals.json",
     "./data/cities.json",

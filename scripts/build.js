@@ -73,45 +73,6 @@ const arabCapitalGeography = {
 };
 
 
-const const searchIndex = [
-  ...cities.map((c) => ({
-    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
-    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
-    country: "الجزائر", region: c.region || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "weather/" + c.slug + "/"
-  })),
-  ...worldCapitals.map((c) => ({
-    id: "capital:" + c.slug, type: "capital",
-    name: c.capital || c.name, latin: c.englishName || c.slug,
-    aliases: [c.englishName].filter(Boolean),
-    country: c.country || "", continent: c.continentName || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "world-capitals/" + c.slug + "/"
-  }))
-];
-fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
-console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`); = [
-  ...cities.map((c) => ({
-    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
-    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
-    country: "الجزائر", region: c.region || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "weather/" + c.slug + "/"
-  })),
-  ...worldCapitals.map((c) => ({
-    id: "capital:" + c.slug, type: "capital",
-    name: c.capital || c.name, latin: c.englishName || c.slug,
-    aliases: [c.englishName].filter(Boolean),
-    country: c.country || "", continent: c.continentName || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "world-capitals/" + c.slug + "/"
-  }))
-];
-fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
-console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`);
-
-
 const continentNames = { africa: 'إفريقيا', europe: 'أوروبا', america: 'الأمريكتان', asia: 'آسيا', oceania: 'أوقيانوسيا' };
 const worldCapitals = worldCapitalRows.map(city => {
   const geography = arabCapitalGeography[city.slug];
@@ -119,6 +80,57 @@ const worldCapitals = worldCapitalRows.map(city => {
   const [continent, countryCode] = geography;
   return { ...city, continent, continentName: continentNames[continent], countryCode: countryCode || city.countryCode };
 });
+
+// Build one searchable directory from every supported local dataset.
+// Arab capitals are separate from the 195 world-capital records.
+const searchIndex = [
+  ...cities.map((city) => ({
+    id: "wilaya:" + city.slug,
+    type: "wilaya",
+    name: city.name,
+    latin: city.name_en || city.slug,
+    aliases: [city.name_fr, city.name_en, String(city.code || ""), String(city.phone_code || "")].filter(Boolean),
+    country: "الجزائر",
+    region: city.region || "",
+    lat: city.latitude,
+    lon: city.longitude,
+    url: SITE_URL + "weather/" + city.slug + "/"
+  })),
+  ...capitals.map((city) => ({
+    id: "arab-capital:" + city.slug,
+    type: "arab-capital",
+    name: city.capital || city.name || city.englishName,
+    latin: city.englishName || city.slug,
+    aliases: [city.country, city.countryPhone].filter(Boolean),
+    country: city.country || "",
+    lat: city.latitude,
+    lon: city.longitude,
+    url: SITE_URL + "global-weather/?" + new URLSearchParams({
+      lat: String(city.latitude),
+      lon: String(city.longitude),
+      name: city.capital || city.name || city.englishName,
+      country: city.country || ""
+    }).toString()
+  })),
+  ...worldCapitals.map((city) => ({
+    id: "world-capital:" + city.slug,
+    type: "capital",
+    name: city.capital || city.name || city.englishName,
+    latin: city.englishName || city.slug,
+    aliases: [city.country, city.countryCode, city.countryPhone].filter(Boolean),
+    country: city.country || "",
+    continent: city.continentName || "",
+    lat: city.latitude,
+    lon: city.longitude,
+    url: SITE_URL + "world-capitals/" + city.slug + "/"
+  }))
+];
+if (new Set(searchIndex.map((entry) => entry.id)).size !== searchIndex.length) {
+  throw new Error("Global search index contains duplicate IDs.");
+}
+fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
+console.log("Generated data/search-index.json with " + searchIndex.length + " entries.");
+
 if (new Set(worldCapitals.map(city => city.slug)).size !== worldCapitals.length) {
   throw new Error('World capital slugs must be unique.');
 }

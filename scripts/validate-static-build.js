@@ -11,9 +11,13 @@ const world = readJson("data/world-capitals.json");
 const arab = readJson("data/arab-capitals.json");
 
 const searchIndex = readJson("data/search-index.json");
-const expectedSearchEntries = cities.length + arab.length + world.length;
+const expectedSearchEntries = cities.length + world.length;
 if (searchIndex.length !== expectedSearchEntries) {
   fail("Global search index count mismatch: expected " + expectedSearchEntries + ", found " + searchIndex.length);
+}
+for (const city of arab) {
+  const match = searchIndex.find(entry => entry.id === "capital:" + city.slug);
+  if (!match || match.type !== "arab-capital") fail("Arab capital missing or misclassified in global search: " + city.slug);
 }
 for (const type of ["wilaya", "arab-capital", "capital"]) {
   if (!searchIndex.some(entry => entry.type === type)) fail("Global search index is missing type: " + type);

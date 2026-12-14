@@ -82,7 +82,8 @@ const worldCapitals = worldCapitalRows.map(city => {
 });
 
 // Build one searchable directory from every supported local dataset.
-// Arab capitals are separate from the 195 world-capital records.
+// The 195 world-capital records already include the 22 Arab capitals.
+const arabCapitalBySlug = new Map(capitals.map((city) => [city.slug, city]));
 const searchIndex = [
   ...cities.map((city) => ({
     id: "wilaya:" + city.slug,
@@ -96,40 +97,27 @@ const searchIndex = [
     lon: city.longitude,
     url: SITE_URL + "weather/" + city.slug + "/"
   })),
-  ...capitals.map((city) => ({
-    id: "arab-capital:" + city.slug,
-    type: "arab-capital",
-    name: city.capital || city.name || city.englishName,
-    latin: city.englishName || city.slug,
-    aliases: [city.country, city.countryPhone].filter(Boolean),
-    country: city.country || "",
-    lat: city.latitude,
-    lon: city.longitude,
-    url: SITE_URL + "global-weather/?" + new URLSearchParams({
-      lat: String(city.latitude),
-      lon: String(city.longitude),
+  ...worldCapitals.map((city) => {
+    const arabRecord = arabCapitalBySlug.get(city.slug);
+    return {
+      id: "capital:" + city.slug,
+      type: arabRecord ? "arab-capital" : "capital",
       name: city.capital || city.name || city.englishName,
-      country: city.country || ""
-    }).toString()
-  })),
-  ...worldCapitals.map((city) => ({
-    id: "world-capital:" + city.slug,
-    type: "capital",
-    name: city.capital || city.name || city.englishName,
-    latin: city.englishName || city.slug,
-    aliases: [city.country, city.countryCode, city.countryPhone].filter(Boolean),
-    country: city.country || "",
-    continent: city.continentName || "",
-    lat: city.latitude,
-    lon: city.longitude,
-    url: SITE_URL + "world-capitals/" + city.slug + "/"
-  }))
+      latin: city.englishName || city.slug,
+      aliases: [arabRecord?.capital, city.countryCode, city.countryPhone, arabRecord?.countryPhone].filter(Boolean),
+      country: city.country || arabRecord?.country || "",
+      continent: city.continentName || "",
+      lat: city.latitude,
+      lon: city.longitude,
+      url: SITE_URL + "world-capitals/" + city.slug + "/"
+    };
+  })
 ];
 if (new Set(searchIndex.map((entry) => entry.id)).size !== searchIndex.length) {
   throw new Error("Global search index contains duplicate IDs.");
 }
 fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
-console.log("Generated data/search-index.json with " + searchIndex.length + " entries.");
+console.log("Generated data/search-index.json with " + searchIndex.length + " unique location entries.");
 
 if (new Set(worldCapitals.map(city => city.slug)).size !== worldCapitals.length) {
   throw new Error('World capital slugs must be unique.');

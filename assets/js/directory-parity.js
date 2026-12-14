@@ -60,16 +60,31 @@ const makeCard = ({ href, label, meta, title, image, imageAlt, phone, scene = "c
     try {
       const imageUrl = new URL(image.trim(), document.baseURI);
       if (!["http:", "https:"].includes(imageUrl.protocol)) throw new Error("Unsupported image URL");
-      photo.src = imageUrl.href;
+      const originalImageUrl = imageUrl.href;
+      const optimizedImageUrl = new URL(originalImageUrl);
+      const imageMatch = optimizedImageUrl.pathname.match(/^(.*)\/images\/([^/]+)\.(?:jpe?g|png)$/i);
+      const hasWebpCandidate = Boolean(imageMatch);
+      if (hasWebpCandidate) {
+        optimizedImageUrl.pathname = imageMatch[1] + "/images/optimized/" + imageMatch[2] + ".webp";
+      }
+      photo.src = hasWebpCandidate ? optimizedImageUrl.href : originalImageUrl;
       photo.alt = imageAlt || title;
       photo.loading = "lazy";
       photo.decoding = "async";
+      photo.fetchPriority = "low";
       photo.referrerPolicy = "no-referrer";
       photo.addEventListener("load", () => {
         media.dataset.imageState = "loaded";
         media.classList.remove("is-photo-missing");
       }, { once: true });
-      photo.addEventListener("error", showIllustration, { once: true });
+      photo.addEventListener("error", () => {
+        if (hasWebpCandidate && photo.dataset.originalFallback !== "true") {
+          photo.dataset.originalFallback = "true";
+          photo.src = originalImageUrl;
+          return;
+        }
+        showIllustration();
+      }, { once: true });
       media.dataset.imageState = "loading";
       media.append(photo);
     } catch {

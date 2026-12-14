@@ -21,6 +21,7 @@ function isSubsequence(n, h) {
 }
 
 let INDEX = [];
+let listboxSequence = 0;
 async function loadIndex() {
   if (INDEX.length) return INDEX;
   const res = await fetch(INDEX_URL, { credentials: "same-origin" });
@@ -90,12 +91,13 @@ function enhance(form) {
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-autocomplete", "list");
   input.setAttribute("aria-expanded", "false");
-  input.setAttribute("aria-controls", "global-search-listbox");
+  const listboxId = form.id === "global-search" ? "global-search-listbox" : `universal-search-listbox-${++listboxSequence}`;
+  input.setAttribute("aria-controls", listboxId);
   input.setAttribute("aria-haspopup", "listbox");
   input.setAttribute("dir", "auto");
 
   const list = document.createElement("ul");
-  list.id = "global-search-listbox";
+  list.id = listboxId;
   list.className = "ws-listbox";
   list.setAttribute("role", "listbox");
   list.hidden = true;
@@ -108,6 +110,8 @@ function enhance(form) {
   form.append(status);
 
   let items = [], active = -1, timer = null, seq = 0;
+  const initialQuery = new URLSearchParams(window.location.search).get("q")?.trim().slice(0, 80) || "";
+  if (!input.value && initialQuery) input.value = initialQuery;
 
   const close = () => {
     list.hidden = true; active = -1;
@@ -200,6 +204,7 @@ function enhance(form) {
     else if (q) window.location.href = `${rootUrl}world-search/?q=${encodeURIComponent(q)}`;
   });
   document.addEventListener("click", (ev) => { if (!form.contains(ev.target)) close(); });
+  if (input.value.trim().length >= 2) run(input.value.trim());
 }
 
 document.querySelectorAll("#global-search, form[data-universal-search]").forEach(enhance);

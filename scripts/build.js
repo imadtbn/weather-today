@@ -565,8 +565,17 @@ directoryConfig.forEach((cfg) => {
         <div><span class="eyebrow">01 — المحتوى</span><h2>${cfg.subheading}</h2></div>
         <p id="page-count" aria-live="polite"></p>
       </div>
+      ${cfg.kind === 'world-search' ? `
+      <form id="world-search-form" class="world-search-form" data-universal-search role="search" action="../world-search/" method="get">
+        <label for="world-search-input">ابحث عن مدينة أو بلدة</label>
+        <div class="world-search-input-row">
+          <input id="world-search-input" type="search" name="q" placeholder="مثال: الجزائر، وهران، Paris، London…" autocomplete="off" inputmode="search" enterkeyhint="search" spellcheck="false" dir="auto" maxlength="80" aria-describedby="world-search-help">
+          <button class="button button-primary" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>بحث</span></button>
+        </div>
+        <p id="world-search-help" class="world-search-help">اكتب الاسم بالعربية أو باللاتينية. يدعم البحث المدن والبلدات والدول والعواصم.</p>
+      </form>` : `
       <div id="page-content" class="feature-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"></div>
-      <div id="page-status" class="migration-notice" role="status" aria-live="polite" hidden></div>
+      <div id="page-status" class="migration-notice" role="status" aria-live="polite" hidden></div>`}
     </section>
     <script type="application/json" id="city-data">${JSON.stringify(cities)}</script>
     <script type="application/json" id="capital-data">${JSON.stringify(capitals)}</script>
@@ -574,8 +583,8 @@ directoryConfig.forEach((cfg) => {
   </main>
   ${getFooter(1)}
   <script type="module" src="../assets/js/site.js"></script>
-  <script type="module" src="../assets/js/directory-pages.js"></script>
-  <script type="module" src="../assets/js/directory-parity.js"></script>
+  ${cfg.kind === 'world-search' ? '' : '<script type="module" src="../assets/js/directory-pages.js"></script>'}
+  ${cfg.kind === 'world-search' ? '' : '<script type="module" src="../assets/js/directory-parity.js"></script>'}
 </body>
 </html>`;
 

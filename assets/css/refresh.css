@@ -54,6 +54,16 @@ body {
 .global-search button::after { position:absolute; inset-inline-end:2.65rem; top:50%; transform:translateY(-50%); color:var(--refresh-muted); font-size:.62rem; content:"Ctrl K"; pointer-events:none; }
 .global-search:focus-within { filter:drop-shadow(0 7px 16px rgba(18,97,160,.12)); }
 .ws-listbox { top:calc(100% + .55rem); padding:.45rem; border-color:var(--refresh-line); background:var(--refresh-surface-strong); box-shadow:0 18px 40px rgba(16,42,67,.17); }
+.world-search-form { position:relative; max-width:860px; margin:0 auto; padding:clamp(1rem,3vw,1.5rem); border:1px solid var(--refresh-line); border-radius:1.1rem; background:var(--refresh-surface-strong); box-shadow:var(--refresh-shadow); }
+.world-search-form > label { display:block; margin-bottom:.6rem; color:var(--refresh-ink); font-size:1.05rem; font-weight:800; }
+.world-search-input-row { display:flex; align-items:stretch; gap:.65rem; }
+.world-search-form input[type="search"] { flex:1; min-width:0; min-height:54px; padding:.75rem 1rem; border:2px solid var(--refresh-line); border-radius:.85rem; background:var(--refresh-bg); color:var(--refresh-ink); font-size:1rem; outline:none; transition:border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.world-search-form input[type="search"]::placeholder { color:var(--refresh-muted); opacity:.9; }
+.world-search-form input[type="search"]:focus { border-color:var(--refresh-primary); background:var(--refresh-surface-strong); box-shadow:0 0 0 4px color-mix(in srgb,var(--refresh-primary) 15%,transparent); }
+.world-search-form button { min-width:116px; white-space:nowrap; }
+.world-search-help { margin:.7rem 0 0; color:var(--refresh-muted); font-size:.88rem; line-height:1.7; }
+.world-search-form .ws-listbox { position:absolute; inset-inline:1.5rem; z-index:10; }
+.world-search-form .ws-status { margin-top:.55rem; }
 .ws-option { align-items:center; min-height:46px; padding:.55rem .65rem; border:1px solid transparent; }
 .ws-option:hover, .ws-listbox li[aria-selected="true"] .ws-option { border-color:color-mix(in srgb,var(--refresh-primary) 20%,var(--refresh-line)); background:color-mix(in srgb,var(--refresh-primary) 8%,var(--refresh-surface-strong)); }
 .ws-name { color:var(--refresh-ink); font-weight:800; }
@@ -173,6 +183,9 @@ body {
   .hero h1, .hero-band h1 { font-size: clamp(2rem, 10vw, 3.4rem); }
   .current-card { padding: 1.25rem; }
   .temperature { font-size: clamp(3.4rem, 18vw, 5rem); }
+  .world-search-input-row { flex-direction:column; }
+  .world-search-form button { width:100%; min-height:48px; }
+  .world-search-form .ws-listbox { inset-inline:.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .button:hover, .action-button:hover, .secondary-button:hover, .icon-button:hover, .menu-toggle:hover { transform: none; }

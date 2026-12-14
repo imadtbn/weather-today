@@ -41,6 +41,11 @@ def local_target(source: Path, raw_url: str) -> Path | None:
     path = unquote(parsed.path)
     if not path:
         return None
+    # GitHub Pages project sites are served below /<repository-name>/.
+    # Strip that deployment prefix when resolving links inside the checkout.
+    repo_prefix = f"/{ROOT.name}/"
+    if path.startswith(repo_prefix):
+        path = "/" + path[len(repo_prefix):]
     target = ROOT / path.lstrip("/") if path.startswith("/") else source.parent / path
     target = Path(os.path.normpath(str(target)))
     try:

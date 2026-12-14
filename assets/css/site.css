@@ -590,3 +590,37 @@ body {
 @media(prefers-reduced-motion:reduce) {
   .footer-links a { transition:none; }
 }
+
+
+
+/* === ترقية Weather Today: البحث العالمي + بطاقات الرؤى المتقدمة === */
+.global-search { position: relative; display: flex; align-items: center; gap: .4rem;
+  flex: 1 1 220px; max-width: 420px; margin-inline: 1rem; }
+.global-search input { flex: 1; padding: .55rem .9rem; border-radius: 999px;
+  border: 1px solid var(--line, #c9d6e0); background: var(--surface, #fff);
+  color: var(--ink, #10202b); font: inherit; }
+.global-search input:focus-visible { outline: 2px solid var(--accent, #0c5b8c); outline-offset: 2px; }
+.global-search button { border: 0; border-radius: 999px; padding: .55rem .8rem; cursor: pointer;
+  background: var(--accent, #0c5b8c); color: #fff; }
+.ws-listbox { position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: 60;
+  margin: 0; padding: .3rem; list-style: none; max-height: 320px; overflow: auto;
+  background: var(--surface, #fff); color: var(--ink, #10202b);
+  border: 1px solid var(--line, #c9d6e0); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(4, 24, 38, .18); }
+.ws-option { display: flex; justify-content: space-between; gap: .8rem; padding: .55rem .75rem;
+  border-radius: 8px; cursor: pointer; }
+.ws-option:hover, .ws-option[aria-selected="true"] { background: var(--accent, #0c5b8c); color: #fff; }
+.ws-option small { opacity: .75; }
+#weather-insights-plus { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem; margin-block: 1.5rem; }
+.insight-card { background: var(--surface, #fff); border: 1px solid var(--line, #c9d6e0);
+  border-radius: 14px; padding: 1rem; }
+.insight-card h3 { margin: 0 0 .5rem; font-size: .95rem; }
+.aqi-badge { display: inline-block; padding: .2rem .7rem; border-radius: 999px;
+  font-weight: 700; color: #fff; background: #2e9e4f; }
+.aqi-badge.aqi-2 { background: #d6a419; } .aqi-badge.aqi-3 { background: #e07b1f; }
+.aqi-badge.aqi-4 { background: #d64545; } .aqi-badge.aqi-5 { background: #8e44ad; }
+@media (max-width: 720px) {
+  .global-search { order: 3; flex-basis: 100%; max-width: none; margin: .5rem 0 0; }
+  .ws-listbox { position: fixed; inset-inline: 12px; top: auto; }
+}

@@ -9,6 +9,21 @@ const fail = message => { console.error("BUILD VALIDATION FAILED:", message); pr
 const cities = readJson("data/cities.json");
 const world = readJson("data/world-capitals.json");
 const arab = readJson("data/arab-capitals.json");
+
+const searchIndex = readJson("data/search-index.json");
+const expectedSearchEntries = cities.length + arab.length + world.length;
+if (searchIndex.length !== expectedSearchEntries) {
+  fail("Global search index count mismatch: expected " + expectedSearchEntries + ", found " + searchIndex.length);
+}
+for (const type of ["wilaya", "arab-capital", "capital"]) {
+  if (!searchIndex.some(entry => entry.type === type)) fail("Global search index is missing type: " + type);
+}
+for (const entry of searchIndex) {
+  if (!entry.name || !entry.url || !Number.isFinite(entry.lat) || !Number.isFinite(entry.lon)) {
+    fail("Invalid global search entry: " + (entry.id || "unknown"));
+  }
+}
+
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const manifest = readJson("precache-manifest.json");
 const expectedRoutes = 12 + cities.length + world.length;

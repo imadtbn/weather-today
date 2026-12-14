@@ -1416,32 +1416,3 @@ console.log('Build completed successfully!');
   console.log('Applied AdSense placements to ' + updated +
     ' HTML pages (where matching hero/footer landmarks exist).');
 }
-
-
-// حقن محرك البحث الموحد
-if (!html.includes('assets/js/universal-search.js') && html.includes('</body>')) {
-  const bodyAt = html.toLowerCase().lastIndexOf('</body>');
-  html = html.slice(0, bodyAt) +
-    '  <script type="module" src="' + jsSrc.replace('adsense.js', 'universal-search.js') + '"></script>\n' +
-    html.slice(bodyAt);
-  changed = true;
-}
-// Twitter Card للصفحات الناقصة
-if (!html.includes('twitter:card')) {
-  const headAt = html.toLowerCase().indexOf('</head>');
-  const titleMatch = html.match(/<title>([^<]*)<\/title>/i);
-  if (headAt >= 0) {
-    html = html.slice(0, headAt) +
-      '  <meta name="twitter:card" content="summary_large_image">\n' +
-      (titleMatch ? '  <meta name="twitter:title" content="' + titleMatch[1].replace(/"/g, '&quot;') + '">\n' : '') +
-      html.slice(headAt);
-    changed = true;
-  }
-}
-// lazy-load للصور (مع استبعاد شعار الهيدر)
-const beforeLazy = html;
-html = html.replace(/<img(?![^>]*loading=)(?![^>]*favicon\.svg)([^>]*)>/gi,
-  '<img loading="lazy" decoding="async"$1>');
-if (html !== beforeLazy) changed = true;
-
-

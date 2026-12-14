@@ -85,6 +85,10 @@ for (const page of pageSets) {
   if (!html.includes('data-ad-slot="7867079394"') || !html.includes('data-ad-slot="3143411927"')) fail("Expected AdSense placements missing: " + page.route);
   if (!html.includes("assets/js/pages.js") || !html.includes("assets/js/site.js")) fail("Shared page runtime missing: " + page.route);
 }
+const globalWeatherPage = fs.readFileSync(path.join(ROOT, "global-weather/index.html"), "utf8");
+if (!globalWeatherPage.includes('id="global-search"') || !globalWeatherPage.includes('name="q"')) {
+  fail("Global weather page is missing its server-rendered universal search form.");
+}
 for (const folder of ["agriculture-weather", "climate-observatory", "global-weather", "map", "marine"]) {
   const file = path.join(ROOT, folder, "index.html");
   if (!fs.existsSync(file)) { fail("Missing specialist page: " + folder); continue; }

@@ -42,7 +42,7 @@ function scoreEntry(e, q) {
     else if (nf.startsWith(nq)) s = 80;
     else if ((" " + nf).includes(" " + nq)) s = 60;
     else if (nf.includes(nq)) s = 40;
-    else if (isSubsequence(nq, nf)) s = 20;
+    else if (nq.length >= 4 && isSubsequence(nq, nf)) s = 20;
     if (s > best) best = s;
   }
   if (normalize(e.name) === nq) best += 10;
@@ -50,7 +50,7 @@ function scoreEntry(e, q) {
 }
 function searchLocal(q, limit = 8) {
   return INDEX.map((e) => ({ e, s: scoreEntry(e, q) }))
-    .filter((r) => r.s >= 40)
+    .filter((r) => r.s >= 20)
     .sort((a, b) => b.s - a.s)
     .slice(0, limit).map((r) => r.e);
 }
@@ -81,7 +81,7 @@ function pushHistory(item) {
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY))); } catch {}
 }
 
-const META_LABEL = { wilaya: "ولاية جزائرية", capital: "عاصمة", geo: "نتيجة عالمية", history: "بحث سابق" };
+const META_LABEL = { wilaya: "ولاية جزائرية", "arab-capital": "عاصمة عربية", capital: "عاصمة عالمية", geo: "نتيجة عالمية", history: "بحث سابق" };
 
 function enhance(form) {
   const input = form.querySelector('input[type="search"]');
@@ -167,6 +167,7 @@ function enhance(form) {
 
   input.addEventListener("input", () => {
     clearTimeout(timer);
+    try { geoCtrl?.abort(); } catch {}
     const q = input.value.trim();
     timer = setTimeout(() => {
       if (q.length >= 2) run(q);

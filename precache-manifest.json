@@ -35,6 +35,7 @@
     "./climate-observatory/index.html",
     "./data/arab-capitals.json",
     "./data/cities.json",
+    "./data/search-index.json",
     "./data/world-capitals.json",
     "./favicon.svg",
     "./favorites/index.html",

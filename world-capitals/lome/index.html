@@ -46,6 +46,13 @@
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="فتح القائمة">
       <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
+
+    <form id="global-search" class="global-search" role="search" action="../../world-search/" method="get">
+  <input type="search" name="q" placeholder="ابحث عن مدينة أو دولة…" aria-label="البحث العالمي عن مدينة"
+         autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100">
+  <button type="submit" aria-label="بحث"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+</form>
+
     <nav class="primary-navigation" id="primary-navigation" aria-label="التنقل الرئيسي">
       <a href="../../" ><i class="fa-solid fa-house" aria-hidden="true"></i><span data-i18n="nav_home">الرئيسية</span></a>
       <a href="../../wilayas/" ><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span data-i18n="nav_wilayas">الولايات</span></a>
@@ -101,7 +108,13 @@
     </section>
     <section class="content-section"><div class="section-heading"><div><span class="eyebrow">02 — التوقعات الساعية</span><h2>الطقس خلال الساعات القادمة</h2></div><p>توقعات ساعية على مدار اليوم.</p></div><div id="weather-hourly" class="weather-hourly" aria-live="polite"></div></section>
     <section class="content-section"><div class="section-heading"><div><span class="eyebrow">03 — التوقعات الأسبوعية</span><h2>توقعات الأيام السبعة القادمة</h2></div><p>درجات الحرارة والتساقط وحركة الرياح.</p></div><div id="weather-daily" class="weather-daily"></div></section>
-    <section class="content-section"><div class="section-heading"><div><span class="eyebrow">04 — التوصيات الذكية</span><h2>إرشادات الطقس في لومي</h2></div><p>نصائح مبنية على قراءات الطقس الحالية.</p></div><div id="weather-insights" class="weather-insights"></div></section>
+    <section class="content-section"><div class="section-heading"><div><span class="eyebrow">04 — التوصيات الذكية</span><h2>إرشادات الطقس في لومي</h2></div><p>نصائح مبنية على قراءات الطقس الحالية.</p></div><div id="weather-insights" class="weather-insights"></div>
+    
+    <div id="weather-insights-plus" class="weather-insights"></div>
+<script type="application/json" id="wt-city-meta">{"slug":"lome","lat":6.1256,"lon":1.2254,"type":"wilaya"}</script>
+<script type="module" src="../../assets/js/weather-insights-plus.js"></script>
+
+    </section>
   </main>
   
   
@@ -139,5 +152,6 @@
   <script type="module" src="../../assets/js/site.js"></script>
   <script type="module" src="../../assets/js/pages.js"></script>
   <script defer src="../../assets/js/adsense.js"></script>
+  <script type="module" src="../../assets/js/universal-search.js"></script>
 </body>
 </html>

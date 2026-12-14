@@ -5,7 +5,7 @@
  * their local modules/styles/data remain available offline.
  */
 const CACHE_PREFIX = "weather-today-cache-";
-const CACHE_NAME = CACHE_PREFIX + "v20";
+const CACHE_NAME = CACHE_PREFIX + "v21";
 
 const STATIC_ASSETS = [
   "./",
@@ -15,6 +15,10 @@ const STATIC_ASSETS = [
   "./manifest.json",
   "./favicon.svg",
   "./assets/icon.svg",
+  "./assets/icons/icon-192.png",
+  "./assets/icons/icon-512.png",
+  "./assets/icons/icon-512-maskable.png",
+  "./assets/icons/apple-touch-icon.png",
   "./assets/css/site.css",
   "./assets/js/site.js"
 ];

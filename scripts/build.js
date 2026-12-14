@@ -4,6 +4,14 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 
 const SITE_URL = 'https://imadtbn.github.io/weather-today/';
+function optimizedImagePath(image, depth = 0) {
+  const value = String(image || "").trim().replace(/^\.\//, "");
+  if (!/^images\/[^/]+\.(?:jpe?g|png)$/i.test(value)) return "";
+  const filename = path.basename(value, path.extname(value));
+  const prefix = depth === 0 ? "./" : "../".repeat(depth);
+  return prefix + "images/optimized/" + filename + ".webp";
+}
+
 const BASE_SEO_KEYWORDS = [
   'الطقس اليوم', 'حالة الطقس الآن', 'توقعات الطقس', 'درجات الحرارة',
   'احتمال الأمطار', 'سرعة الرياح', 'النشرة الجوية',
@@ -407,7 +415,7 @@ worldCapitals.forEach((city) => {
           <button class="button button-primary" id="favorite-toggle" type="button" aria-pressed="false"><i class="fa-solid fa-star" aria-hidden="true"></i><span>أضف للمفضلة</span></button>
         </div>
       </div>
-      ${image ? '<img class="capital-hero__photo" src="' + image + '" alt="صورة مدينة ' + name + '" loading="eager" decoding="async">' : '<aside class="hero-note"><strong>' + name + '</strong><p>' + country + '</p></aside>'}
+      ${image ? '<picture><source type="image/webp" srcset="' + optimizedImagePath(image, 2) + '"><img class="capital-hero__photo" src="' + image + '" alt="صورة مدينة ' + name + '" loading="eager" fetchpriority="high" decoding="async"></picture>' : '<aside class="hero-note"><strong>' + name + '</strong><p>' + country + '</p></aside>'}
     </section>
     <section class="content-section weather-section">
       <div class="section-heading"><div><span class="eyebrow">01 — النشرة اللحظية</span><h2>حالة الطقس الآن في ${name}</h2></div><p id="weather-updated">المصدر: Open-Meteo · توقيت محلي</p></div>
@@ -851,7 +859,7 @@ directoryConfig.forEach((cfg) => {
         ${cities.filter(c => c.coastal).map(c => `
           <a class="directory-card directory-card--unified" href="../weather/${c.slug}/" aria-label="عرض النشرة البحرية والطقس في ${c.name}">
             <span class="directory-card__media">
-              <img class="directory-card__photo" src="${c.countryImages || ''}" alt="صورة ساحل ${c.name} في الجزائر" loading="lazy" decoding="async">
+              <picture><source type="image/webp" srcset="${optimizedImagePath(c.countryImages, 1)}"><img class="directory-card__photo" src="${c.countryImages || ''}" alt="صورة ساحل ${c.name} في الجزائر" loading="lazy" decoding="async"></picture>
             </span>
             <span class="directory-card__body">
               <span class="directory-card__meta">ولاية ${c.code} · ${c.region}</span>
@@ -1389,6 +1397,13 @@ console.log('Build completed successfully!');
           html.slice(headEnd);
         changed = true;
       }
+    }
+
+    const faviconLink = html.match(/<link\b[^>]*rel=["']icon["'][^>]*href=["']([^"']*favicon\.svg)["'][^>]*>/i);
+    if (faviconLink && !/rel=["']apple-touch-icon["']/i.test(html)) {
+      const prefix = faviconLink[1].replace(/favicon\.svg$/i, "");
+      html = html.replace(faviconLink[0], faviconLink[0] + '\n  <link rel="apple-touch-icon" href="' + prefix + 'assets/icons/apple-touch-icon.png">');
+      changed = true;
     }
 
     const lazyBefore = html;

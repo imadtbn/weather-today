@@ -35,14 +35,7 @@ function setTheme(theme) {
 root.dataset.theme = readTheme();
 setTheme(root.dataset.theme);
 
-// System theme listener
-if (window.matchMedia) {
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-    if (!localStorage.getItem("theme")) {
-      setTheme(e.matches ? "dark" : "light");
-    }
-  });
-}
+// Theme follows the explicit user choice; the default remains light.
 
 // Menu toggle
 menuButton?.addEventListener("click", () => {

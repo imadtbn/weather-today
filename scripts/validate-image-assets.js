@@ -15,6 +15,24 @@ const imageFiles = fs.readdirSync(IMAGE_DIR).filter(name => /\.(avif|gif|jpe?g|p
 const exactImages = new Set(imageFiles.map(name => "images/" + name));
 const manifest = readJson("precache-manifest.json");
 const precache = new Set(manifest.assets);
+const optimizedDir = path.join(IMAGE_DIR, "optimized");
+const optimizedFiles = fs.existsSync(optimizedDir)
+  ? fs.readdirSync(optimizedDir).filter(name => /\.webp$/i.test(name))
+  : [];
+let optimizedSmallerCount = 0;
+for (const name of imageFiles.filter(file => /\.(?:jpe?g|png)$/i.test(file))) {
+  const outputName = path.basename(name, path.extname(name)) + ".webp";
+  const outputPath = path.join(optimizedDir, outputName);
+  if (fs.existsSync(outputPath)) {
+    const sourceBytes = fs.statSync(path.join(IMAGE_DIR, name)).size;
+    const outputBytes = fs.statSync(outputPath).size;
+    if (outputBytes >= sourceBytes) fail("Optimized WebP is not smaller than its source: " + name);
+    else optimizedSmallerCount++;
+    if (!precache.has("./images/optimized/" + outputName)) {
+      fail("Optimized WebP is absent from PWA precache: " + outputName);
+    }
+  }
+}
 
 function localImagePath(value) {
   let decoded;
@@ -126,7 +144,7 @@ if (errors.length) {
   console.log("IMAGE ASSET VALIDATION PASSED");
   console.log("Checked " + world.length + " world capitals, " + referenced.size +
     " distinct referenced image files, " + imageFiles.length + " repository images, " +
-    "and local image src attributes across generated HTML.");
+    "and local image src attributes across generated HTML; " + optimizedSmallerCount + " smaller WebP variants.");
   for (const item of report) console.log(item.file + ": " + item.validImageReferences + "/" + item.records + " valid image references");
   console.log("Capitals without uploaded photos use the generated illustration fallback; no missing image URLs are emitted.");
 }

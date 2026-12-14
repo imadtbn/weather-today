@@ -121,6 +121,12 @@ with open("service-worker.js", "r", encoding="utf-8") as f:
     worker = f.read()
     assert 'key.startsWith(CACHE_PREFIX)' in worker
     assert 'weather-today-cache-' in worker
-    assert '"./data/world-capitals.json"' in worker
+    assert 'precache-manifest.json' in worker
+
+with open("precache-manifest.json", "r", encoding="utf-8") as f:
+    precache = json.load(f)
+    assets = set(precache.get("assets", []))
+    assert "./data/world-capitals.json" in assets, "World capitals dataset must be precached"
+    assert "./data/search-index.json" in assets, "Unified search index must be precached"
 print("✓ Weather Today branding, GitHub Pages SEO, sitemap, robots, and scoped cache checks passed.")
 print("\nAll verification tests passed with 100% success!")

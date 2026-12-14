@@ -36,7 +36,12 @@ function buildSeoJsonLd({ name, url, description, keywords = [], entity = null, 
       alternateName: ['الطقس اليوم', 'Weather Today', 'Météo aujourd’hui'],
       url: SITE_URL,
       inLanguage: ['ar-DZ', 'fr', 'en'],
-      publisher: { '@id': SITE_URL + '#organization' }
+      publisher: { '@id': SITE_URL + '#organization' },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: { '@type': 'EntryPoint', urlTemplate: SITE_URL + 'world-search/?q={search_term_string}' },
+        'query-input': 'required name=search_term_string'
+      }
     },
     {
       '@type': pageType,
@@ -1325,12 +1330,55 @@ console.log('Build completed successfully!');
       }
     }
 
+    // Add a consistent SEO baseline when a route template omitted share metadata.
+    const seoHeadEnd = html.toLowerCase().indexOf('</head>');
+    if (seoHeadEnd >= 0) {
+      let seoMarkup = '';
+      if (!html.includes('name="keywords"')) {
+        seoMarkup += '  <meta name="keywords" content="الطقس اليوم, توقعات الطقس, حالة الطقس الآن, درجات الحرارة, الطقس في الجزائر, weather forecast, météo">\n';
+      }
+      const isPhotoOptionalCapital = filePath.includes(path.join('world-capitals', path.sep)) && !html.includes('class="capital-hero__photo"');
+      if (!html.includes('property="og:image"') && !isPhotoOptionalCapital) {
+        seoMarkup += '  <meta property="og:image" content="' + SITE_URL + 'assets/icon.svg">\n' +
+          '  <meta property="og:image:alt" content="Weather Today — الطقس اليوم">\n';
+      }
+      if (!html.includes('name="twitter:title"')) {
+        const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
+        const descriptionMatch = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
+        seoMarkup += '  <meta name="twitter:title" content="' + (titleMatch ? titleMatch[1].replace(/"/g, '&quot;') : 'Weather Today | الطقس اليوم') + '">\n' +
+          '  <meta name="twitter:description" content="' + (descriptionMatch ? descriptionMatch[1].replace(/"/g, '&quot;') : 'توقعات الطقس الحالية والساعية والأسبوعية للمدن حول العالم.') + '">\n';
+      }
+      if (seoMarkup) {
+        html = html.slice(0, seoHeadEnd) + seoMarkup + html.slice(seoHeadEnd);
+        changed = true;
+      }
+    }
+
     if (!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) {
       const at = html.toLowerCase().indexOf('</head>');
       if (at >= 0) {
         html = html.slice(0, at) +
           '  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5656416032906373" crossorigin="anonymous"></script>' + '\n' +
           html.slice(at);
+        changed = true;
+      }
+    }
+
+    if (filePath === path.join(rootDir, 'index.html') && !html.includes('id="seo-faq"')) {
+      const faqMarkup = '\n' +
+        '  <section id="seo-faq" class="content-section seo-faq" aria-labelledby="seo-faq-title">\n' +
+        '    <div class="section-heading"><div><span class="eyebrow">06 — أسئلة شائعة</span><h2 id="seo-faq-title">أسئلة عن الطقس والتوقعات</h2></div><p>إجابات مختصرة تساعدك على قراءة النشرة الجوية واختيار مدينتك بسرعة.</p></div>\n' +
+        '    <div class="faq-grid">\n' +
+        '      <details><summary>كيف أتابع حالة الطقس في مدينتي؟</summary><p>استخدم البحث العالمي في أعلى الصفحة واكتب اسم المدينة أو البلدة بالعربية أو بالفرنسية أو بالإنجليزية، ثم اختر النتيجة المناسبة.</p></details>\n' +
+        '      <details><summary>هل يعرض الموقع توقعات الساعات والأيام القادمة؟</summary><p>نعم، تعرض صفحات المدن القراءة الحالية والتوقعات الساعية وتوقعات سبعة أيام مع الحرارة والرياح واحتمال هطول الأمطار.</p></details>\n' +
+        '      <details><summary>ما مصدر بيانات الطقس؟</summary><p>يعتمد الموقع على Open-Meteo للبيانات الجوية، بينما تبقى التحذيرات الرسمية مرجعًا أساسيًا في الحالات الجوية الخطرة.</p></details>\n' +
+        '      <details><summary>هل يغطي الموقع ولايات الجزائر وعواصم العالم؟</summary><p>يوفر Weather Today صفحات مستقلة لولايات الجزائر الـ69، والعواصم العربية، و195 عاصمة حول العالم.</p></details>\n' +
+        '    </div>\n' +
+        '  </section>\n' +
+        '  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"كيف أتابع حالة الطقس في مدينتي؟","acceptedAnswer":{"@type":"Answer","text":"استخدم البحث العالمي في أعلى الصفحة واختر المدينة أو البلدة المناسبة."}},{"@type":"Question","name":"هل يعرض الموقع توقعات الساعات والأيام القادمة؟","acceptedAnswer":{"@type":"Answer","text":"نعم، تعرض صفحات المدن القراءة الحالية وتوقعات سبعة أيام."}},{"@type":"Question","name":"ما مصدر بيانات الطقس؟","acceptedAnswer":{"@type":"Answer","text":"يعتمد الموقع على Open-Meteo، مع الرجوع إلى التحذيرات الرسمية عند الحالات الخطرة."}}]}</script>\n';
+      const mainClose = html.toLowerCase().lastIndexOf('</main>');
+      if (mainClose >= 0) {
+        html = html.slice(0, mainClose) + faqMarkup + html.slice(mainClose);
         changed = true;
       }
     }
@@ -1433,6 +1481,12 @@ console.log('Build completed successfully!');
     if (html !== lazyBefore) changed = true;
 
     
+    const normalizedHtml = html.replace(/[ \t]+$/gm, '');
+    if (normalizedHtml !== html) {
+      html = normalizedHtml;
+      changed = true;
+    }
+
     if (changed) {
       fs.writeFileSync(filePath, html, 'utf8');
       updated++;

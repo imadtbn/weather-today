@@ -59,12 +59,12 @@ let geoCtrl = null;
 async function searchGeo(q) {
   try { geoCtrl?.abort(); } catch {}
   geoCtrl = new AbortController();
-  const res = await fetch(`${GEO_URL}?name=${encodeURIComponent(q)}&count=6&language=ar&format=json`,
+  const res = await fetch(`${GEO_URL}?name=${encodeURIComponent(q)}&count=8&language=ar&format=json`,
     { signal: geoCtrl.signal });
   if (!res.ok) return [];
   const data = await res.json();
   return (data.results || []).map((r) => ({
-    id: "geo:" + r.id, type: "geo", name: r.name, latin: r.name,
+    id: "geo:" + r.id, type: "town", name: r.name, latin: r.name,
     country: r.country || "", region: r.admin1 || "", continent: "",
     lat: r.latitude, lon: r.longitude,
     url: `${rootUrl}world-search/?q=${encodeURIComponent(r.name)}&lat=${r.latitude}&lon=${r.longitude}`
@@ -81,7 +81,7 @@ function pushHistory(item) {
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY))); } catch {}
 }
 
-const META_LABEL = { wilaya: "ولاية جزائرية", "arab-capital": "عاصمة عربية", capital: "عاصمة عالمية", geo: "نتيجة عالمية", history: "بحث سابق" };
+const META_LABEL = { wilaya: "ولاية جزائرية", "arab-capital": "عاصمة عربية", capital: "عاصمة عالمية", town: "مدينة أو بلدة", geo: "نتيجة عالمية", history: "بحث سابق" };
 
 function enhance(form) {
   const input = form.querySelector('input[type="search"]');
@@ -90,6 +90,8 @@ function enhance(form) {
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-autocomplete", "list");
   input.setAttribute("aria-expanded", "false");
+  input.setAttribute("aria-controls", "global-search-listbox");
+  input.setAttribute("aria-haspopup", "listbox");
   input.setAttribute("dir", "auto");
 
   const list = document.createElement("ul");
@@ -117,12 +119,13 @@ function enhance(form) {
   function render(results) {
     items = results; active = -1;
     list.replaceChildren();
-    if (!results.length) { close(); return; }
+    if (!results.length) { close(); status.textContent = "لا توجد نتائج مطابقة."; return; }
     results.forEach((r, i) => {
       const li = document.createElement("li");
       li.id = `ws-opt-${i}`;
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", "false");
+      li.dataset.kind = r.type || "result";
       const a = document.createElement("a");
       a.href = r.url;
       a.className = "ws-option";
@@ -151,8 +154,9 @@ function enhance(form) {
     const my = ++seq;
     try {
       await loadIndex();
-      let results = searchLocal(q);
-      if (results.length < 3) {
+      let results = searchLocal(q, 8);
+      status.textContent = "جارٍ البحث في المدن والبلدات…";
+      if (results.length < 5 || q.length >= 4) {
         try {
           const geo = await searchGeo(q);
           if (my === seq) {
@@ -199,3 +203,12 @@ function enhance(form) {
 }
 
 document.querySelectorAll("#global-search, form[data-universal-search]").forEach(enhance);
+
+document.addEventListener("keydown", (event) => {
+  const isShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
+  const isSlash = event.key === "/" && !/input|textarea|select/i.test(document.activeElement?.tagName || "");
+  if (!isShortcut && !isSlash) return;
+  event.preventDefault();
+  const input = document.querySelector("#global-search input[type=search], form[data-universal-search] input[type=search]");
+  if (input) { input.focus(); input.select(); }
+});

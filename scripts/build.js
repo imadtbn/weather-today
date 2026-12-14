@@ -71,6 +71,47 @@ const arabCapitalGeography = {
   damascus: ['asia', 'SY'], tunis: ['africa', 'TN'], 'abu-dhabi': ['asia', 'AE'],
   sanaa: ['asia', 'YE']
 };
+
+
+const const searchIndex = [
+  ...cities.map((c) => ({
+    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
+    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
+    country: "الجزائر", region: c.region || "",
+    lat: c.latitude, lon: c.longitude,
+    url: SITE_URL + "weather/" + c.slug + "/"
+  })),
+  ...worldCapitals.map((c) => ({
+    id: "capital:" + c.slug, type: "capital",
+    name: c.capital || c.name, latin: c.englishName || c.slug,
+    aliases: [c.englishName].filter(Boolean),
+    country: c.country || "", continent: c.continentName || "",
+    lat: c.latitude, lon: c.longitude,
+    url: SITE_URL + "world-capitals/" + c.slug + "/"
+  }))
+];
+fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
+console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`); = [
+  ...cities.map((c) => ({
+    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
+    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
+    country: "الجزائر", region: c.region || "",
+    lat: c.latitude, lon: c.longitude,
+    url: SITE_URL + "weather/" + c.slug + "/"
+  })),
+  ...worldCapitals.map((c) => ({
+    id: "capital:" + c.slug, type: "capital",
+    name: c.capital || c.name, latin: c.englishName || c.slug,
+    aliases: [c.englishName].filter(Boolean),
+    country: c.country || "", continent: c.continentName || "",
+    lat: c.latitude, lon: c.longitude,
+    url: SITE_URL + "world-capitals/" + c.slug + "/"
+  }))
+];
+fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
+console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`);
+
+
 const continentNames = { africa: 'إفريقيا', europe: 'أوروبا', america: 'الأمريكتان', asia: 'آسيا', oceania: 'أوقيانوسيا' };
 const worldCapitals = worldCapitalRows.map(city => {
   const geography = arabCapitalGeography[city.slug];
@@ -96,6 +137,13 @@ function getHeader(depth = 0, activeKey = '') {
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="فتح القائمة">
       <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
+
+    <form id="global-search" class="global-search" role="search" action="${rel}world-search/" method="get">
+  <input type="search" name="q" placeholder="ابحث عن مدينة أو دولة…" aria-label="البحث العالمي عن مدينة"
+         autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100">
+  <button type="submit" aria-label="بحث"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+</form>
+
     <nav class="primary-navigation" id="primary-navigation" aria-label="التنقل الرئيسي">
       <a href="${rel}" ${activeKey === 'home' ? 'aria-current="page"' : ''}><i class="fa-solid fa-house" aria-hidden="true"></i><span data-i18n="nav_home">الرئيسية</span></a>
       <a href="${rel}wilayas/" ${activeKey === 'wilayas' ? 'aria-current="page"' : ''}><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span data-i18n="nav_wilayas">الولايات</span></a>
@@ -271,6 +319,11 @@ cities.forEach((city) => {
         <p>نصائح حيوية مبنية على قراءات الطقس الآن.</p>
       </div>
       <div id="weather-insights" class="weather-insights"></div>
+      
+          <div id="weather-insights-plus" class="weather-insights"></div>
+<script type="application/json" id="wt-city-meta">${JSON.stringify({ slug: city.slug, lat: city.latitude, lon: city.longitude, type: 'wilaya' })}</script>
+<script type="module" src="../../assets/js/weather-insights-plus.js"></script>
+
     </section>
   </main>
   ${getFooter(2)}
@@ -364,7 +417,13 @@ worldCapitals.forEach((city) => {
     </section>
     <section class="content-section"><div class="section-heading"><div><span class="eyebrow">02 — التوقعات الساعية</span><h2>الطقس خلال الساعات القادمة</h2></div><p>توقعات ساعية على مدار اليوم.</p></div><div id="weather-hourly" class="weather-hourly" aria-live="polite"></div></section>
     <section class="content-section"><div class="section-heading"><div><span class="eyebrow">03 — التوقعات الأسبوعية</span><h2>توقعات الأيام السبعة القادمة</h2></div><p>درجات الحرارة والتساقط وحركة الرياح.</p></div><div id="weather-daily" class="weather-daily"></div></section>
-    <section class="content-section"><div class="section-heading"><div><span class="eyebrow">04 — التوصيات الذكية</span><h2>إرشادات الطقس في ${name}</h2></div><p>نصائح مبنية على قراءات الطقس الحالية.</p></div><div id="weather-insights" class="weather-insights"></div></section>
+    <section class="content-section"><div class="section-heading"><div><span class="eyebrow">04 — التوصيات الذكية</span><h2>إرشادات الطقس في ${name}</h2></div><p>نصائح مبنية على قراءات الطقس الحالية.</p></div><div id="weather-insights" class="weather-insights"></div>
+    
+    <div id="weather-insights-plus" class="weather-insights"></div>
+<script type="application/json" id="wt-city-meta">${JSON.stringify({ slug: city.slug, lat: city.latitude, lon: city.longitude, type: 'wilaya' })}</script>
+<script type="module" src="../../assets/js/weather-insights-plus.js"></script>
+
+    </section>
   </main>
   ${getFooter(2)}
   <script type="module" src="../../assets/js/site.js"></script>
@@ -1319,40 +1378,30 @@ console.log('Build completed successfully!');
 }
 
 
-const const searchIndex = [
-  ...cities.map((c) => ({
-    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
-    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
-    country: "الجزائر", region: c.region || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "weather/" + c.slug + "/"
-  })),
-  ...worldCapitals.map((c) => ({
-    id: "capital:" + c.slug, type: "capital",
-    name: c.capital || c.name, latin: c.englishName || c.slug,
-    aliases: [c.englishName].filter(Boolean),
-    country: c.country || "", continent: c.continentName || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "world-capitals/" + c.slug + "/"
-  }))
-];
-fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
-console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`); = [
-  ...cities.map((c) => ({
-    id: "wilaya:" + c.slug, type: "wilaya", name: c.name,
-    latin: c.name_en || c.slug, aliases: [c.name_fr, c.name_en].filter(Boolean),
-    country: "الجزائر", region: c.region || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "weather/" + c.slug + "/"
-  })),
-  ...worldCapitals.map((c) => ({
-    id: "capital:" + c.slug, type: "capital",
-    name: c.capital || c.name, latin: c.englishName || c.slug,
-    aliases: [c.englishName].filter(Boolean),
-    country: c.country || "", continent: c.continentName || "",
-    lat: c.latitude, lon: c.longitude,
-    url: SITE_URL + "world-capitals/" + c.slug + "/"
-  }))
-];
-fs.writeFileSync(path.join(rootDir, "data", "search-index.json"), JSON.stringify(searchIndex), "utf8");
-console.log(`Generated data/search-index.json with ${searchIndex.length} entries.`);
+// حقن محرك البحث الموحد
+if (!html.includes('assets/js/universal-search.js') && html.includes('</body>')) {
+  const bodyAt = html.toLowerCase().lastIndexOf('</body>');
+  html = html.slice(0, bodyAt) +
+    '  <script type="module" src="' + jsSrc.replace('adsense.js', 'universal-search.js') + '"></script>\n' +
+    html.slice(bodyAt);
+  changed = true;
+}
+// Twitter Card للصفحات الناقصة
+if (!html.includes('twitter:card')) {
+  const headAt = html.toLowerCase().indexOf('</head>');
+  const titleMatch = html.match(/<title>([^<]*)<\/title>/i);
+  if (headAt >= 0) {
+    html = html.slice(0, headAt) +
+      '  <meta name="twitter:card" content="summary_large_image">\n' +
+      (titleMatch ? '  <meta name="twitter:title" content="' + titleMatch[1].replace(/"/g, '&quot;') + '">\n' : '') +
+      html.slice(headAt);
+    changed = true;
+  }
+}
+// lazy-load للصور (مع استبعاد شعار الهيدر)
+const beforeLazy = html;
+html = html.replace(/<img(?![^>]*loading=)(?![^>]*favicon\.svg)([^>]*)>/gi,
+  '<img loading="lazy" decoding="async"$1>');
+if (html !== beforeLazy) changed = true;
+
+

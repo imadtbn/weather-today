@@ -25,7 +25,7 @@ const expectedRoutes = [
   ...cities.map(city => "/weather/" + city.slug + "/"),
   ...world.map(city => "/world-capitals/" + city.slug + "/")
 ];
-const expectedUrls = new Set(expectedRoutes.map(route => new URL(route, SITE_URL).href));
+const expectedUrls = new Set(expectedRoutes.map(route => SITE_URL + route.slice(1)));
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 const locationSet = new Set(locations);
 
@@ -93,8 +93,8 @@ for (const route of noindexRoutes) {
     fail("Dynamic or personal utility page must use noindex,follow: " + route);
   }
   const canonical = canonicalUrl(html);
-  if (canonical !== new URL(route, SITE_URL).href) fail("Noindex utility page has an unexpected canonical: " + route);
-  if (locationSet.has(new URL(route, SITE_URL).href)) fail("Noindex utility page must not be listed in sitemap: " + route);
+  if (canonical !== SITE_URL + route.slice(1)) fail("Noindex utility page has an unexpected canonical: " + route);
+  if (locationSet.has(SITE_URL + route.slice(1))) fail("Noindex utility page must not be listed in sitemap: " + route);
 }
 
 function checkDirectoryLinks(route, expected, label) {

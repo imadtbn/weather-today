@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "purpose": "Page-level Arabic, French and English weather search intent mapping. These terms guide content and metadata; they do not guarantee crawling, indexing or rankings.",
+  "locales": ["ar-DZ", "fr-DZ", "en"],
+  "principles": {
+    "one_primary_intent_per_page": true,
+    "use_only_terms_supported_by_visible_page_content": true,
+    "do_not_create_language_variants_without_translated_content": true,
+    "meta_keywords_are_not_a_google_ranking_factor": true,
+    "avoid_keyword_stuffing_and_near_duplicate_pages": true
+  },
+  "profiles": {
+    "home": {
+      "ar": ["الطقس اليوم", "حالة الطقس في الجزائر", "توقعات الطقس", "الطقس في المدن"],
+      "fr": ["météo Algérie", "météo aujourd'hui en Algérie", "prévisions météo Algérie"],
+      "en": ["Algeria weather", "Algeria weather forecast", "weather today in Algeria"]
+    },
+    "wilaya": {
+      "ar": ["طقس {name_ar}", "الطقس في ولاية {name_ar}", "توقعات الطقس في {name_ar}"],
+      "fr": ["météo {name_fr}", "météo {name_fr} aujourd'hui", "prévisions météo {name_fr}"],
+      "en": ["{name_en} weather", "weather in {name_en} today", "{name_en} weather forecast"]
+    },
+    "capital": {
+      "ar": ["طقس {name_ar}", "الطقس في {name_ar}", "توقعات الطقس في {name_ar}"],
+      "fr": ["météo {name_fr}", "météo à {name_fr}", "prévisions météo {name_fr}"],
+      "en": ["{name_en} weather", "weather in {name_en}", "{name_en} weather forecast"]
+    },
+    "directory": {
+      "ar": ["دليل المدن والولايات", "الطقس حسب المدينة", "الطقس حسب الولاية"],
+      "fr": ["météo par ville", "météo des villes", "météo par région"],
+      "en": ["weather by city", "city weather directory", "weather by region"]
+    },
+    "marine": {
+      "ar": ["حالة الطقس البحري", "حالة البحر والأمواج", "توقعات الأمواج"],
+      "fr": ["météo marine", "état de la mer", "prévisions des vagues"],
+      "en": ["marine weather", "sea conditions", "wave forecast"]
+    },
+    "agriculture": {
+      "ar": ["الطقس الزراعي", "توقعات الطقس للمزارعين", "الأمطار والري الزراعي"],
+      "fr": ["météo agricole", "prévisions agricoles", "pluie et irrigation"],
+      "en": ["agricultural weather", "farm weather forecast", "rainfall for farming"]
+    },
+    "alerts": {
+      "ar": ["الإنذارات الجوية", "تحذيرات الطقس", "النشرات الجوية الرسمية"],
+      "fr": ["alertes météo", "vigilance météorologique", "bulletin météo"],
+      "en": ["weather alerts", "severe weather warnings", "weather warning bulletin"]
+    },
+    "map": {
+      "ar": ["خريطة الطقس", "خريطة الأمطار والرياح", "رادار الطقس"],
+      "fr": ["carte météo", "carte des précipitations", "carte des vents"],
+      "en": ["weather map", "rain map", "wind map"]
+    },
+    "climate": {
+      "ar": ["المرصد المناخي", "بيانات المناخ", "مؤشرات المناخ"],
+      "fr": ["observatoire climatique", "données climatiques", "indicateurs climatiques"],
+      "en": ["climate observatory", "climate data", "climate indicators"]
+    }
+  },
+  "place_templates": {
+    "wilaya": {
+      "fr": ["météo {name_fr}", "météo {name_fr} aujourd'hui", "prévisions météo {name_fr}"],
+      "en": ["{name_en} weather", "weather in {name_en} today", "{name_en} weather forecast"]
+    },
+    "capital": {
+      "fr": ["météo {name_fr}", "météo à {name_fr}", "prévisions météo {name_fr}"],
+      "en": ["{name_en} weather", "weather in {name_en}", "{name_en} weather forecast"]
+    }
+  },
+  "page_mapping": [
+    {"pattern": "/", "profile": "home"},
+    {"pattern": "/weather/{slug}/", "profile": "wilaya"},
+    {"pattern": "/world-capitals/{slug}/", "profile": "capital"},
+    {"pattern": "/wilayas/", "profile": "directory"},
+    {"pattern": "/arab-capitals/", "profile": "directory"},
+    {"pattern": "/world-capitals/", "profile": "directory"},
+    {"pattern": "/marine/", "profile": "marine"},
+    {"pattern": "/agriculture-weather/", "profile": "agriculture"},
+    {"pattern": "/alerts/", "profile": "alerts"},
+    {"pattern": "/map/", "profile": "map"},
+    {"pattern": "/climate-observatory/", "profile": "climate"}
+  ],
+  "content_rules": {
+    "title": "Keep the main query and place name prominent; avoid concatenating every language variant.",
+    "description": "Write a useful Arabic snippet for Arabic pages; include local French/English place names only where they clarify the entity.",
+    "headings": "Use natural Arabic headings on Arabic pages. Do not insert foreign query lists into visible copy.",
+    "structured_data": "Use page-specific, factual terms; do not treat schema keywords as a substitute for visible content.",
+    "hreflang": "Do not emit hreflang until equivalent, indexable French or English page URLs exist and link back to each other.",
+    "sitemap": "Include only canonical, indexable URLs that return successful HTML responses."
+  }
+}

@@ -22,7 +22,7 @@ const BASE_SEO_KEYWORDS = [
 ];
 
 function renderSeoKeywordTemplates(templates, values = {}) {
-  return (templates || []).map(template => template.replace(/\\{([^}]+)\\}/g, (_, key) => String(values[key] || '').trim()))
+  return (templates || []).map(template => template.replace(/\{([^}]+)\}/g, (_, key) => String(values[key] || '').trim()))
     .map(term => term.trim()).filter(term => term && !/\\{[^}]+\\}/.test(term));
 }
 
@@ -60,7 +60,7 @@ function applySeoKeywordProfile(html, relativePath) {
         ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates[profile].en, values)
       ]
     : Object.values(SEO_KEYWORD_DB.profiles[profile]).flat();
-  const scriptPattern = /(<script[^>]*type=["']application\\/ld\\+json["'][^>]*>)([\\s\\S]*?)(<\\/script>)/i;
+  const scriptPattern = /(<script[^>]*type=["']application\/ld\+json["'][^>]*>)([\s\S]*?)(<\/script>)/i;
   const match = html.match(scriptPattern);
   if (!match) return html;
   try {
@@ -68,7 +68,7 @@ function applySeoKeywordProfile(html, relativePath) {
     const page = schema['@graph']?.find(node => node['@type'] === 'WebPage' || node['@type'] === 'CollectionPage');
     if (!page) return html;
     page.keywords = [...new Set([...(Array.isArray(page.keywords) ? page.keywords : []), ...additions])];
-    return html.replace(scriptPattern, (_, open, body, close) => open + JSON.stringify(schema).replace(/</g, '\\\\u003c') + close);
+    return html.replace(scriptPattern, (_, open, body, close) => open + JSON.stringify(schema).replace(/</g, '\\u003c') + close);
   } catch (error) {
     throw new Error('Could not apply SEO keyword profile to ' + normalized + ': ' + error.message);
   }

@@ -110,10 +110,10 @@ for (const city of capitals) {
 }
 // Validate the dated Google Trends research snapshot without treating it as permanent volume data.
 const trends = db.trend_research;
-if (!trends || trends.region !== "DZ" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(trends.observed_at || "")) {
+if (!trends || trends.region !== "DZ" || !/^\d{4}-\d{2}-\d{2}$/.test(trends.observed_at || "")) {
   fail("Missing or invalid Algeria Google Trends research metadata.");
 }
-if (!Array.isArray(trends?.sources) || !trends.sources.some(source => /trends\\.google\\.com/.test(source.url || ""))) {
+if (!Array.isArray(trends?.sources) || !trends.sources.some(source => /trends\.google\.com/.test(source.url || ""))) {
   fail("Google Trends source URL is missing from trend_research.");
 }
 if (!Array.isArray(trends?.observed_queries) || !trends.observed_queries.length) {

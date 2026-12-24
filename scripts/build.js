@@ -589,7 +589,7 @@ function renderCrawlableDirectoryLinks(cfg) {
   }
   if (!links.length) return '';
   const items = links.map(link => '<li><a href="' + escapeHtml(link.href) + '">' + escapeHtml(link.label) + '</a></li>').join('');
-  return '<noscript><section class="content-section crawlable-directory-fallback"><h2>' + escapeHtml(heading) + '</h2><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.5rem;padding-inline-start:1.25rem">' + items + '</ul></section></noscript>';
+  return '<details class="content-section crawlable-directory-fallback"><summary>' + escapeHtml(heading) + '</summary><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.5rem;padding-inline-start:1.25rem">' + items + '</ul></details>';
 }
 
 directoryConfig.forEach((cfg) => {

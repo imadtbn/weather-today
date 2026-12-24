@@ -23,7 +23,7 @@ const BASE_SEO_KEYWORDS = [
 
 function renderSeoKeywordTemplates(templates, values = {}) {
   return (templates || []).map(template => template.replace(/\{([^}]+)\}/g, (_, key) => String(values[key] || '').trim()))
-    .map(term => term.trim()).filter(term => term && !/\\{[^}]+\\}/.test(term));
+    .map(term => term.trim()).filter(term => term && !/\{[^}]+\}/.test(term));
 }
 
 function applySeoKeywordProfile(html, relativePath) {

@@ -100,9 +100,9 @@ for (const route of noindexRoutes) {
 function checkDirectoryLinks(route, expected, label) {
   const html = readPage(route);
   if (!html) return;
-  const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/i)?.[1] || "";
+  const fallback = html.match(/<details class="content-section crawlable-directory-fallback">([\s\S]*?)<\/details>/i)?.[1] || "";
   if (!fallback) {
-    fail("Missing server-rendered no-JavaScript crawl links on " + route);
+    fail("Missing crawlable directory links in static HTML on " + route);
     return;
   }
   const hrefs = new Set([...fallback.matchAll(/<a\s+href=["']([^"']+)["']/gi)].map(match => match[1]));

@@ -12,6 +12,7 @@ function optimizedImagePath(image, depth = 0) {
   return prefix + "images/optimized/" + filename + ".webp";
 }
 
+const SEO_KEYWORD_DB = JSON.parse(fs.readFileSync(path.join(rootDir, 'seo', 'keyword-database.json'), 'utf8'));
 const BASE_SEO_KEYWORDS = [
   'الطقس اليوم', 'حالة الطقس الآن', 'توقعات الطقس', 'درجات الحرارة',
   'احتمال الأمطار', 'سرعة الرياح', 'النشرة الجوية',
@@ -19,6 +20,57 @@ const BASE_SEO_KEYWORDS = [
   'weather today', 'current weather', 'weather forecast', 'hourly weather',
   '7-day weather forecast'
 ];
+
+function renderSeoKeywordTemplates(templates, values = {}) {
+  return (templates || []).map(template => template.replace(/\\{([^}]+)\\}/g, (_, key) => String(values[key] || '').trim()))
+    .map(term => term.trim()).filter(term => term && !/\\{[^}]+\\}/.test(term));
+}
+
+function applySeoKeywordProfile(html, relativePath) {
+  const normalized = relativePath.split(path.sep).join('/');
+  const parts = normalized.split('/');
+  let profile = null;
+  let values = {};
+  if (normalized === 'index.html') profile = 'home';
+  else if (parts.length === 2 && parts[1] === 'index.html') {
+    const folder = parts[0];
+    if (['wilayas', 'arab-capitals', 'world-capitals'].includes(folder)) profile = 'directory';
+    else if (folder === 'marine') profile = 'marine';
+    else if (folder === 'agriculture-weather') profile = 'agriculture';
+    else if (folder === 'alerts') profile = 'alerts';
+    else if (folder === 'map') profile = 'map';
+    else if (folder === 'climate-observatory') profile = 'climate';
+  } else if (parts.length === 3 && parts[2] === 'index.html' && parts[0] === 'weather') {
+    profile = 'wilaya';
+    const city = cities.find(item => item.slug === parts[1]);
+    if (city) values = { name_ar: city.name, name_fr: city.name_fr || city.name, name_en: city.name_en || city.slug };
+  } else if (parts.length === 3 && parts[2] === 'index.html' && parts[0] === 'world-capitals') {
+    profile = 'capital';
+    const city = worldCapitals.find(item => item.slug === parts[1]);
+    if (city) {
+      const name = city.capital || city.name || city.englishName;
+      values = { name_ar: name, name_fr: city.englishName || name, name_en: city.englishName || name };
+    }
+  }
+  if (!profile || !SEO_KEYWORD_DB.profiles[profile]) return html;
+  const additions = Object.values(SEO_KEYWORD_DB.profiles[profile]).flat();
+  if (profile === 'wilaya' || profile === 'capital') {
+    additions.push(...Object.values(SEO_KEYWORD_DB.place_templates[profile]).flatMap(templates => renderSeoKeywordTemplates(templates, values)));
+    additions.push(...renderSeoKeywordTemplates(SEO_KEYWORD_DB.profiles[profile].ar, values));
+  }
+  const scriptPattern = /(<script[^>]*type=["']application\\/ld\\+json["'][^>]*>)([\\s\\S]*?)(<\\/script>)/i;
+  const match = html.match(scriptPattern);
+  if (!match) return html;
+  try {
+    const schema = JSON.parse(match[2]);
+    const page = schema['@graph']?.find(node => node['@type'] === 'WebPage' || node['@type'] === 'CollectionPage');
+    if (!page) return html;
+    page.keywords = [...new Set([...(Array.isArray(page.keywords) ? page.keywords : []), ...additions])];
+    return html.replace(scriptPattern, (_, open, body, close) => open + JSON.stringify(schema).replace(/</g, '\\\\u003c') + close);
+  } catch (error) {
+    throw new Error('Could not apply SEO keyword profile to ' + normalized + ': ' + error.message);
+  }
+}
 function buildSeoJsonLd({ name, url, description, keywords = [], entity = null, breadcrumbs = [], pageType = 'WebPage' }) {
   const pageId = url + '#webpage';
   const graph = [
@@ -251,7 +303,9 @@ cities.forEach((city) => {
     name: 'طقس ولاية ' + city.name + ' | Weather in ' + (city.name_en || city.name),
     url: 'https://imadtbn.github.io/weather-today/weather/' + city.slug + '/',
     description: 'حالة الطقس الحالية والتوقعات الساعية والأسبوعية في ولاية ' + city.name + '، الجزائر. ' + (city.name_fr || city.name) + ' · ' + (city.name_en || city.name) + '.',
-    keywords: ['طقس ' + city.name, 'الطقس في ' + city.name, 'météo ' + (city.name_fr || city.name), 'weather in ' + (city.name_en || city.name), 'ولاية ' + city.code, 'طقس ولاية ' + city.name],
+    keywords: ['طقس ' + city.name, 'الطقس في ' + city.name, 'météo ' + (city.name_fr || city.name), 'weather in ' + (city.name_en || city.name), 'ولاية ' + city.code, 'طقس ولاية ' + city.name,
+      ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates.wilaya.fr, { name_fr: city.name_fr || city.name }),
+      ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates.wilaya.en, { name_en: city.name_en || city.slug })],
     entity: {
       name: city.name,
       alternateName: [city.name_fr, city.name_en].filter(Boolean),
@@ -387,7 +441,9 @@ worldCapitals.forEach((city) => {
     name: 'طقس ' + name + '، ' + country + ' | Weather in ' + englishName,
     url: canonical,
     description: description + ' Weather in ' + englishName + ', ' + country + '.',
-    keywords: ['طقس ' + name, 'الطقس في ' + name, 'weather in ' + englishName, 'météo ' + englishName, 'weather forecast ' + englishName, 'prévisions météo ' + englishName, 'طقس ' + country],
+    keywords: ['طقس ' + name, 'الطقس في ' + name, 'weather in ' + englishName, 'météo ' + englishName, 'weather forecast ' + englishName, 'prévisions météo ' + englishName, 'طقس ' + country,
+      ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates.capital.fr, { name_fr: englishName }),
+      ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates.capital.en, { name_en: englishName })],
     entity: {
       name,
       alternateName: [englishName].filter(Boolean),
@@ -1288,6 +1344,11 @@ console.log('Build completed successfully!');
     const refreshCssHref = rel + 'assets/css/refresh.css';
     const jsSrc = rel + 'assets/js/adsense.js';
     let changed = false;
+    const profiledHtml = applySeoKeywordProfile(html, path.relative(rootDir, filePath));
+    if (profiledHtml !== html) {
+      html = profiledHtml;
+      changed = true;
+    }
 
     // Google Search Console ownership verification and Google Tag Manager.
     const headAtForTracking = html.toLowerCase().indexOf('</head>');

@@ -339,7 +339,7 @@ cities.forEach((city) => {
       <div class="hero-copy">
         <span class="eyebrow"><span class="status-dot"></span> ولاية ${city.code} · ${city.region}</span>
         <h1>طقس <em>${city.name}</em></h1>
-        <p>الاسم الفرنسي: ${city.name_fr || ''} · الاسم الإنجليزي: ${city.name_en || ''}</p>
+        <p class="city-localized-weather"><span lang="fr">Météo à ${city.name_fr || city.name} · prévisions météo locales.</span> <span lang="en">Weather in ${city.name_en || city.slug} · local weather forecast.</span></p>
         <div class="hero-actions">
           <a class="button button-secondary" href="../../wilayas/"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>دليل الولايات</span></a>
           <button class="button button-primary" id="favorite-toggle" type="button" aria-pressed="false"><i class="fa-solid fa-star" aria-hidden="true"></i><span data-i18n="add_favorite">أضف للمفضلة</span></button>
@@ -483,6 +483,7 @@ worldCapitals.forEach((city) => {
         <span class="eyebrow"><span class="status-dot"></span> ${city.continentName || 'عواصم العالم'} · ${country}</span>
         <h1>طقس <em>${name}</em></h1>
         <p>تابع الطقس الحالي والتوقعات الجوية في ${name}، عاصمة ${country}، مع بيانات حية حسب الإحداثيات المحلية.</p>
+        <p class="city-localized-weather"><span lang="fr">Météo à ${englishName} · prévisions météo locales.</span> <span lang="en">Weather in ${englishName} · local weather forecast.</span></p>
         <div class="hero-actions">
           <a class="button button-secondary" href="../../world-capitals/">دليل عواصم العالم</a>
           <button class="button button-primary" id="favorite-toggle" type="button" aria-pressed="false"><i class="fa-solid fa-star" aria-hidden="true"></i><span>أضف للمفضلة</span></button>

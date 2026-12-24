@@ -287,26 +287,29 @@ cities.forEach((city) => {
   const wilayaDir = path.join(rootDir, 'weather', city.slug);
   fs.mkdirSync(wilayaDir, { recursive: true });
 
+  const cityTitle = 'طقس ' + city.name + ' اليوم وغدًا في الجزائر | توقعات الطقس';
+  const cityDescription = 'تعرّف على طقس ولاية ' + city.name + ' اليوم وغدًا في الجزائر، مع درجات الحرارة والتوقعات الساعية والأسبوعية واحتمالات الأمطار وسرعة الرياح.';
+  const cityHtmlTitle = cityTitle + ' | Weather Today';
   const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="حالة الطقس المباشرة والتوقعات الساعية والأسبوعية لولاية ${city.name} (${city.name_fr} - ${city.name_en})، درجات الحرارة والرطوبة والرياح وحالة البحر.">
+  <meta name="description" content="${cityDescription}">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ar_DZ">
   <meta property="og:site_name" content="Weather Today | الطقس اليوم">
-  <meta property="og:title" content="طقس ولاية ${city.name} (${city.code}) | Weather Today">
-  <meta property="og:description" content="حالة الطقس الآن والتوقعات الساعية والأسبوعية لولاية ${city.name}، مع درجات الحرارة والأمطار والرياح.">
+  <meta property="og:title" content="${cityHtmlTitle}">
+  <meta property="og:description" content="${cityDescription}">
   <meta property="og:url" content="https://imadtbn.github.io/weather-today/weather/${city.slug}/">
   <meta property="og:image" content="https://imadtbn.github.io/weather-today/images/bejaia.jpg">
   <meta property="og:image:alt" content="ساحل بجاية والبحر الأبيض المتوسط">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="طقس ولاية ${city.name} | Weather Today">
-  <meta name="twitter:description" content="حالة الطقس والتوقعات الجوية لولاية ${city.name}.">
+  <meta name="twitter:title" content="${cityHtmlTitle}">
+  <meta name="twitter:description" content="${cityDescription}">
   <meta name="theme-color" content="#0c5b8c">
-  <title>طقس ولاية ${city.name} (${city.code}) | Weather Today | الطقس اليوم</title>
+  <title>${cityHtmlTitle} | الطقس اليوم</title>
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../../manifest.json">
   <link rel="stylesheet" href="../../assets/css/site.css">
@@ -314,7 +317,7 @@ cities.forEach((city) => {
   ${buildSeoJsonLd({
     name: 'طقس ولاية ' + city.name + ' | Weather in ' + (city.name_en || city.name),
     url: 'https://imadtbn.github.io/weather-today/weather/' + city.slug + '/',
-    description: 'حالة الطقس الحالية والتوقعات الساعية والأسبوعية في ولاية ' + city.name + '، الجزائر. ' + (city.name_fr || city.name) + ' · ' + (city.name_en || city.name) + '.',
+    description: cityDescription + ' Météo ' + (city.name_fr || city.name) + ' · Weather ' + (city.name_en || city.name) + '.',
     keywords: ['طقس ' + city.name, 'الطقس في ' + city.name, 'météo ' + (city.name_fr || city.name), 'weather in ' + (city.name_en || city.name), 'ولاية ' + city.code, 'طقس ولاية ' + city.name,
       ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates.wilaya.fr, { name_fr: city.name_fr || city.name }),
       ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates.wilaya.en, { name_en: city.name_en || city.slug })],
@@ -339,7 +342,7 @@ cities.forEach((city) => {
       <div class="hero-copy">
         <span class="eyebrow"><span class="status-dot"></span> ولاية ${city.code} · ${city.region}</span>
         <h1>طقس <em>${city.name}</em></h1>
-        <p class="city-localized-weather"><span lang="fr">Météo à ${city.name_fr || city.name} · prévisions météo locales.</span> <span lang="en">Weather in ${city.name_en || city.slug} · local weather forecast.</span></p>
+        <p class="city-localized-weather"><span>تابع طقس ولاية ${city.name} اليوم وغدًا، مع توقعات درجات الحرارة والأمطار والرياح.</span> <span lang="fr">Météo à ${city.name_fr || city.name} aujourd’hui et demain · prévisions météo.</span> <span lang="en">Weather in ${city.name_en || city.slug} today and tomorrow · local forecast.</span></p>
         <div class="hero-actions">
           <a class="button button-secondary" href="../../wilayas/"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>دليل الولايات</span></a>
           <button class="button button-primary" id="favorite-toggle" type="button" aria-pressed="false"><i class="fa-solid fa-star" aria-hidden="true"></i><span data-i18n="add_favorite">أضف للمفضلة</span></button>
@@ -427,7 +430,8 @@ worldCapitals.forEach((city) => {
   const englishName = city.englishName || name;
   const image = city.countryImages || '';
   const canonical = 'https://imadtbn.github.io/weather-today/world-capitals/' + city.slug + '/';
-  const description = 'حالة الطقس المباشرة والتوقعات الساعية واليومية في ' + name + '، عاصمة ' + country + '. درجات الحرارة والأمطار والرياح من Open-Meteo.';
+  const capitalTitle = 'طقس ' + name + ' اليوم وغدًا، ' + country;
+  const description = 'تابع طقس ' + name + ' اليوم وغدًا في ' + country + '، مع درجات الحرارة والتوقعات الساعية واليومية واحتمالات الأمطار والرياح من Open-Meteo.';
   const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -436,7 +440,7 @@ worldCapitals.forEach((city) => {
   <meta name="description" content="${description}">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#0c5b8c">
-  <title>طقس ${name}، ${country} | Weather Today | الطقس اليوم</title>
+  <title>${capitalTitle} | Weather Today | الطقس اليوم</title>
   <link rel="canonical" href="${canonical}">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../../manifest.json">
@@ -444,7 +448,7 @@ worldCapitals.forEach((city) => {
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Weather Today | الطقس اليوم">
   <meta property="og:locale" content="ar">
-  <meta property="og:title" content="طقس ${name}، ${country} | Weather Today">
+  <meta property="og:title" content="${capitalTitle} | Weather Today">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${canonical}">
   ${image ? '<meta property="og:image" content="https://imadtbn.github.io' + image + '">' : ''}
@@ -482,8 +486,8 @@ worldCapitals.forEach((city) => {
       <div class="hero-copy">
         <span class="eyebrow"><span class="status-dot"></span> ${city.continentName || 'عواصم العالم'} · ${country}</span>
         <h1>طقس <em>${name}</em></h1>
-        <p>تابع الطقس الحالي والتوقعات الجوية في ${name}، عاصمة ${country}، مع بيانات حية حسب الإحداثيات المحلية.</p>
-        <p class="city-localized-weather"><span lang="fr">Météo à ${englishName} · prévisions météo locales.</span> <span lang="en">Weather in ${englishName} · local weather forecast.</span></p>
+        <p>تابع طقس ${name} اليوم وغدًا في ${country}، مع التوقعات الساعية واليومية ودرجات الحرارة واحتمالات الأمطار والرياح.</p>
+        <p class="city-localized-weather"><span lang="fr">Météo à ${englishName} aujourd’hui et demain · prévisions météo.</span> <span lang="en">Weather in ${englishName} today and tomorrow · local forecast.</span></p>
         <div class="hero-actions">
           <a class="button button-secondary" href="../../world-capitals/">دليل عواصم العالم</a>
           <button class="button button-primary" id="favorite-toggle" type="button" aria-pressed="false"><i class="fa-solid fa-star" aria-hidden="true"></i><span>أضف للمفضلة</span></button>
@@ -1037,23 +1041,23 @@ directoryConfig.forEach((cfg) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Weather Today | الطقس اليوم: حالة الطقس الآن والتوقعات اليومية والساعية والأسبوعية للمدن حول العالم، مع تغطية 69 ولاية جزائرية و22 عاصمة عربية و195 عاصمة عالمية. Météo et weather forecast للمدن حول العالم.">
+  <meta name="description" content="تابع الطقس اليوم وغدًا في الجزائر والعالم، مع توقعات درجات الحرارة والأمطار والرياح ساعيًا ويوميًا وأسبوعيًا في 69 ولاية و195 عاصمة عالمية. Météo et weather forecast.">
   <meta name="theme-color" content="#0c5b8c">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://imadtbn.github.io/weather-today/">
   ${buildSeoJsonLd({
-    name: 'Weather Today | الطقس اليوم - حالة الطقس وتوقعات الطقس العالمية',
+    name: 'الطقس اليوم وغدًا في الجزائر والعالم | Weather Today',
     url: SITE_URL,
-    description: 'حالة الطقس الحالية والتوقعات الساعية واليومية لمدة 7 أيام في الجزائر والعواصم العربية والعالمية.',
+    description: 'تابع الطقس اليوم وغدًا في الجزائر والعالم، مع توقعات درجات الحرارة والأمطار والرياح ساعيًا ويوميًا وأسبوعيًا في 69 ولاية و195 عاصمة عالمية.',
     keywords: ['طقس الولايات الجزائرية', 'طقس العواصم العربية', 'طقس عواصم العالم', 'météo Algérie', 'prévisions météo par ville', 'weather in Algeria', 'world capitals weather'],
     breadcrumbs: [{ name: 'الرئيسية', url: SITE_URL }]
   })}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Weather Today | الطقس اليوم">
-  <meta property="og:title" content="Weather Today | الطقس اليوم - توقعات الطقس العالمية">
-  <meta property="og:description" content="حالة الطقس الآن والتوقعات اليومية والساعية والأسبوعية للمدن حول العالم.">
+  <meta property="og:title" content="الطقس اليوم وغدًا في الجزائر والعالم | Weather Today">
+  <meta property="og:description" content="تابع الطقس اليوم وغدًا في الجزائر والعالم، مع توقعات درجات الحرارة والأمطار والرياح ساعيًا ويوميًا وأسبوعيًا في 69 ولاية و195 عاصمة عالمية.">
   <meta property="og:url" content="https://imadtbn.github.io/weather-today/">
-  <title>Weather Today | الطقس اليوم - توقعات الطقس العالمية</title>
+  <title>الطقس اليوم وغدًا في الجزائر والعالم | Weather Today</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./assets/css/site.css">
@@ -1068,7 +1072,7 @@ directoryConfig.forEach((cfg) => {
       <div class="hero-copy">
         <span class="eyebrow"><span class="status-dot"></span> Weather Today | الطقس اليوم</span>
         <h1>الطقس حولك،<br><em>أينما كنت.</em></h1>
-        <p>تابع حالة الطقس الحالية والتوقعات الساعية والأسبوعية لمدينتك حول العالم، مع تحديد موقعك عبر GPS وتغطية 69 ولاية جزائرية و22 عاصمة عربية و195 عاصمة عالمية. Météo et weather forecast للمدن حول العالم.</p>
+        <p>تابع الطقس اليوم وغدًا في الجزائر والعالم، واكتشف درجات الحرارة واحتمالات الأمطار وسرعة الرياح والتوقعات الساعية والأسبوعية في 69 ولاية جزائرية و195 عاصمة عالمية. Météo demain et weather forecast.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="./wilayas/" data-i18n="explore_wilayas">استكشف الولايات الـ 69 <span aria-hidden="true">←</span></a>
           <a class="button button-secondary" href="./world-search/" <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span data-i18n="nav_world_search">بحث عالمي</span></a>

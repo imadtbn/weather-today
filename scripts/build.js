@@ -288,9 +288,9 @@ cities.forEach((city) => {
   const wilayaDir = path.join(rootDir, 'weather', city.slug);
   fs.mkdirSync(wilayaDir, { recursive: true });
 
-  const cityTitle = 'طقس ' + city.name + ' اليوم وغدًا في الجزائر | توقعات الطقس';
+  const cityTitle = 'طقس ' + city.name + ' اليوم وغدًا في الجزائر';
   const cityDescription = 'تعرّف على طقس ولاية ' + city.name + ' اليوم وغدًا في الجزائر، مع درجات الحرارة والتوقعات الساعية والأسبوعية واحتمالات الأمطار وسرعة الرياح.';
-  const cityHtmlTitle = cityTitle + ' | Weather Today';
+  const cityHtmlTitle = cityTitle + ' | الطقس اليوم';
   const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -441,7 +441,7 @@ worldCapitals.forEach((city) => {
   <meta name="description" content="${description}">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#0c5b8c">
-  <title>${capitalTitle} | Weather Today | الطقس اليوم</title>
+  <title>${capitalTitle} | الطقس اليوم</title>
   <link rel="canonical" href="${canonical}">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../../manifest.json">
@@ -449,7 +449,7 @@ worldCapitals.forEach((city) => {
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Weather Today | الطقس اليوم">
   <meta property="og:locale" content="ar">
-  <meta property="og:title" content="${capitalTitle} | Weather Today">
+  <meta property="og:title" content="${capitalTitle} | الطقس اليوم">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${canonical}">
   ${image ? '<meta property="og:image" content="https://imadtbn.github.io' + image + '">' : ''}

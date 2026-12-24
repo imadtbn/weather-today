@@ -257,24 +257,34 @@
       "fr": [
         "météo {name_fr}",
         "météo {name_fr} aujourd'hui",
-        "prévisions météo {name_fr}"
+        "prévisions météo {name_fr}",
+        "météo {name_fr} demain",
+        "température {name_fr} aujourd'hui",
+        "prévisions pluie {name_fr}"
       ],
       "en": [
         "{name_en} weather",
         "weather in {name_en} today",
-        "{name_en} weather forecast"
+        "{name_en} weather forecast",
+        "{name_en} weather tomorrow",
+        "temperature in {name_en} today",
+        "rain forecast {name_en}"
       ]
     },
     "capital": {
       "fr": [
         "météo {name_fr}",
         "météo à {name_fr}",
-        "prévisions météo {name_fr}"
+        "prévisions météo {name_fr}",
+        "météo {name_fr} demain",
+        "température à {name_fr} aujourd'hui"
       ],
       "en": [
         "{name_en} weather",
         "weather in {name_en}",
-        "{name_en} weather forecast"
+        "{name_en} weather forecast",
+        "{name_en} weather tomorrow",
+        "temperature in {name_en} today"
       ]
     }
   },

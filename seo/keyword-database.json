@@ -1,7 +1,11 @@
 {
-  "version": 1,
+  "version": 2,
   "purpose": "Page-level Arabic, French and English weather search intent mapping. These terms guide content and metadata; they do not guarantee crawling, indexing or rankings.",
-  "locales": ["ar-DZ", "fr-DZ", "en"],
+  "locales": [
+    "ar-DZ",
+    "fr-DZ",
+    "en"
+  ],
   "principles": {
     "one_primary_intent_per_page": true,
     "use_only_terms_supported_by_visible_page_content": true,
@@ -11,73 +15,327 @@
   },
   "profiles": {
     "home": {
-      "ar": ["الطقس اليوم", "حالة الطقس في الجزائر", "توقعات الطقس", "الطقس في المدن"],
-      "fr": ["météo Algérie", "météo aujourd'hui en Algérie", "prévisions météo Algérie"],
-      "en": ["Algeria weather", "Algeria weather forecast", "weather today in Algeria"]
+      "ar": [
+        "الطقس",
+        "الطقس اليوم",
+        "حالة الطقس في الجزائر",
+        "توقعات الطقس",
+        "الطقس في المدن",
+        "الطقس في الجزائر اليوم",
+        "حالة الطقس غدا في الجزائر",
+        "توقعات الطقس للأيام القادمة",
+        "درجة الحرارة اليوم",
+        "أحوال الطقس في الجزائر",
+        "النشرة الجوية الجزائرية"
+      ],
+      "fr": [
+        "météo",
+        "météo demain",
+        "météo Algérie",
+        "météo aujourd'hui en Algérie",
+        "prévisions météo Algérie",
+        "météo demain Algérie",
+        "météo en Algérie aujourd'hui",
+        "prévisions météo pour demain",
+        "température en Algérie",
+        "météo des 7 prochains jours"
+      ],
+      "en": [
+        "Algeria weather",
+        "Algeria weather forecast",
+        "weather today in Algeria",
+        "Algeria weather tomorrow",
+        "weather in Algeria today",
+        "7 day forecast Algeria",
+        "Algeria temperature today",
+        "rain forecast Algeria"
+      ]
     },
     "wilaya": {
-      "ar": ["طقس {name_ar}", "الطقس في ولاية {name_ar}", "توقعات الطقس في {name_ar}"],
-      "fr": ["météo {name_fr}", "météo {name_fr} aujourd'hui", "prévisions météo {name_fr}"],
-      "en": ["{name_en} weather", "weather in {name_en} today", "{name_en} weather forecast"]
+      "ar": [
+        "طقس {name_ar}",
+        "الطقس في ولاية {name_ar}",
+        "توقعات الطقس في {name_ar}",
+        "طقس {name_ar} غدا",
+        "درجة الحرارة في {name_ar} اليوم",
+        "توقعات الأمطار في {name_ar}"
+      ],
+      "fr": [
+        "météo {name_fr}",
+        "météo {name_fr} aujourd'hui",
+        "prévisions météo {name_fr}",
+        "météo {name_fr} demain",
+        "température {name_fr} aujourd'hui",
+        "prévisions pluie {name_fr}"
+      ],
+      "en": [
+        "{name_en} weather",
+        "weather in {name_en} today",
+        "{name_en} weather forecast",
+        "{name_en} weather tomorrow",
+        "temperature in {name_en} today",
+        "rain forecast {name_en}"
+      ]
     },
     "capital": {
-      "ar": ["طقس {name_ar}", "الطقس في {name_ar}", "توقعات الطقس في {name_ar}"],
-      "fr": ["météo {name_fr}", "météo à {name_fr}", "prévisions météo {name_fr}"],
-      "en": ["{name_en} weather", "weather in {name_en}", "{name_en} weather forecast"]
+      "ar": [
+        "طقس {name_ar}",
+        "الطقس في {name_ar}",
+        "توقعات الطقس في {name_ar}",
+        "طقس {name_ar} غدا",
+        "درجة الحرارة في {name_ar} اليوم"
+      ],
+      "fr": [
+        "météo {name_fr}",
+        "météo à {name_fr}",
+        "prévisions météo {name_fr}",
+        "météo {name_fr} demain",
+        "température à {name_fr} aujourd'hui"
+      ],
+      "en": [
+        "{name_en} weather",
+        "weather in {name_en}",
+        "{name_en} weather forecast",
+        "{name_en} weather tomorrow",
+        "temperature in {name_en} today"
+      ]
     },
     "directory": {
-      "ar": ["دليل المدن والولايات", "الطقس حسب المدينة", "الطقس حسب الولاية"],
-      "fr": ["météo par ville", "météo des villes", "météo par région"],
-      "en": ["weather by city", "city weather directory", "weather by region"]
+      "ar": [
+        "دليل المدن والولايات",
+        "الطقس حسب المدينة",
+        "الطقس حسب الولاية",
+        "طقس الولايات الجزائرية",
+        "الطقس حسب المدن الجزائرية",
+        "درجات الحرارة في الولايات"
+      ],
+      "fr": [
+        "météo par ville",
+        "météo des villes",
+        "météo par région",
+        "météo des wilayas d'Algérie",
+        "météo par ville en Algérie"
+      ],
+      "en": [
+        "weather by city",
+        "city weather directory",
+        "weather by region",
+        "weather in Algerian cities",
+        "Algeria wilaya weather"
+      ]
     },
     "marine": {
-      "ar": ["حالة الطقس البحري", "حالة البحر والأمواج", "توقعات الأمواج"],
-      "fr": ["météo marine", "état de la mer", "prévisions des vagues"],
-      "en": ["marine weather", "sea conditions", "wave forecast"]
+      "ar": [
+        "حالة الطقس البحري",
+        "حالة البحر والأمواج",
+        "توقعات الأمواج",
+        "حالة البحر اليوم في الجزائر",
+        "ارتفاع الأمواج وسرعة الرياح",
+        "توقعات البحر للسواحل الجزائرية"
+      ],
+      "fr": [
+        "météo marine",
+        "état de la mer",
+        "prévisions des vagues",
+        "météo marine Algérie",
+        "état de la mer aujourd'hui",
+        "hauteur des vagues Algérie"
+      ],
+      "en": [
+        "marine weather",
+        "sea conditions",
+        "wave forecast",
+        "Algeria marine forecast",
+        "sea state Algeria",
+        "wave height forecast"
+      ]
     },
     "agriculture": {
-      "ar": ["الطقس الزراعي", "توقعات الطقس للمزارعين", "الأمطار والري الزراعي"],
-      "fr": ["météo agricole", "prévisions agricoles", "pluie et irrigation"],
-      "en": ["agricultural weather", "farm weather forecast", "rainfall for farming"]
+      "ar": [
+        "الطقس الزراعي",
+        "توقعات الطقس للمزارعين",
+        "الأمطار والري الزراعي",
+        "توقعات الأمطار للزراعة",
+        "درجات الحرارة للمحاصيل",
+        "الطقس المناسب للري"
+      ],
+      "fr": [
+        "météo agricole",
+        "prévisions agricoles",
+        "pluie et irrigation",
+        "prévisions de pluie agricole",
+        "météo des cultures",
+        "conditions météo pour l'irrigation"
+      ],
+      "en": [
+        "agricultural weather",
+        "farm weather forecast",
+        "rainfall for farming",
+        "agricultural rain forecast",
+        "crop weather conditions",
+        "irrigation weather forecast"
+      ]
     },
     "alerts": {
-      "ar": ["الإنذارات الجوية", "تحذيرات الطقس", "النشرات الجوية الرسمية"],
-      "fr": ["alertes météo", "vigilance météorologique", "bulletin météo"],
-      "en": ["weather alerts", "severe weather warnings", "weather warning bulletin"]
+      "ar": [
+        "الإنذارات الجوية",
+        "تحذيرات الطقس",
+        "النشرات الجوية الرسمية",
+        "تنبيه أمطار غزيرة",
+        "تحذير من الرياح القوية",
+        "إنذار جوي في الجزائر"
+      ],
+      "fr": [
+        "alertes météo",
+        "vigilance météorologique",
+        "bulletin météo",
+        "alerte fortes pluies Algérie",
+        "alerte vents violents",
+        "vigilance météo Algérie"
+      ],
+      "en": [
+        "weather alerts",
+        "severe weather warnings",
+        "weather warning bulletin",
+        "heavy rain alert Algeria",
+        "strong wind warning",
+        "Algeria weather warning"
+      ]
     },
     "map": {
-      "ar": ["خريطة الطقس", "خريطة الأمطار والرياح", "رادار الطقس"],
-      "fr": ["carte météo", "carte des précipitations", "carte des vents"],
-      "en": ["weather map", "rain map", "wind map"]
+      "ar": [
+        "خريطة الطقس",
+        "خريطة الأمطار والرياح",
+        "رادار الطقس",
+        "خريطة الأمطار في الجزائر",
+        "خريطة الرياح الآن",
+        "رادار الأمطار الجزائر"
+      ],
+      "fr": [
+        "carte météo",
+        "carte des précipitations",
+        "carte des vents",
+        "carte pluie Algérie",
+        "radar pluie Algérie",
+        "carte des vents Algérie"
+      ],
+      "en": [
+        "weather map",
+        "rain map",
+        "wind map",
+        "Algeria rainfall map",
+        "Algeria wind map",
+        "rain radar Algeria"
+      ]
     },
     "climate": {
-      "ar": ["المرصد المناخي", "بيانات المناخ", "مؤشرات المناخ"],
-      "fr": ["observatoire climatique", "données climatiques", "indicateurs climatiques"],
-      "en": ["climate observatory", "climate data", "climate indicators"]
+      "ar": [
+        "المرصد المناخي",
+        "بيانات المناخ",
+        "مؤشرات المناخ",
+        "مناخ الجزائر حسب المناطق",
+        "معدلات الحرارة والأمطار",
+        "بيانات المناخ في الجزائر"
+      ],
+      "fr": [
+        "observatoire climatique",
+        "données climatiques",
+        "indicateurs climatiques",
+        "climat de l'Algérie",
+        "normales climatiques Algérie",
+        "températures et précipitations Algérie"
+      ],
+      "en": [
+        "climate observatory",
+        "climate data",
+        "climate indicators",
+        "Algeria climate data",
+        "climate normals Algeria",
+        "Algeria temperature and rainfall data"
+      ]
     }
   },
   "place_templates": {
     "wilaya": {
-      "fr": ["météo {name_fr}", "météo {name_fr} aujourd'hui", "prévisions météo {name_fr}"],
-      "en": ["{name_en} weather", "weather in {name_en} today", "{name_en} weather forecast"]
+      "fr": [
+        "météo {name_fr}",
+        "météo {name_fr} aujourd'hui",
+        "prévisions météo {name_fr}",
+        "météo {name_fr} demain",
+        "température {name_fr} aujourd'hui",
+        "prévisions pluie {name_fr}"
+      ],
+      "en": [
+        "{name_en} weather",
+        "weather in {name_en} today",
+        "{name_en} weather forecast",
+        "{name_en} weather tomorrow",
+        "temperature in {name_en} today",
+        "rain forecast {name_en}"
+      ]
     },
     "capital": {
-      "fr": ["météo {name_fr}", "météo à {name_fr}", "prévisions météo {name_fr}"],
-      "en": ["{name_en} weather", "weather in {name_en}", "{name_en} weather forecast"]
+      "fr": [
+        "météo {name_fr}",
+        "météo à {name_fr}",
+        "prévisions météo {name_fr}",
+        "météo {name_fr} demain",
+        "température à {name_fr} aujourd'hui"
+      ],
+      "en": [
+        "{name_en} weather",
+        "weather in {name_en}",
+        "{name_en} weather forecast",
+        "{name_en} weather tomorrow",
+        "temperature in {name_en} today"
+      ]
     }
   },
   "page_mapping": [
-    {"pattern": "/", "profile": "home"},
-    {"pattern": "/weather/{slug}/", "profile": "wilaya"},
-    {"pattern": "/world-capitals/{slug}/", "profile": "capital"},
-    {"pattern": "/wilayas/", "profile": "directory"},
-    {"pattern": "/arab-capitals/", "profile": "directory"},
-    {"pattern": "/world-capitals/", "profile": "directory"},
-    {"pattern": "/marine/", "profile": "marine"},
-    {"pattern": "/agriculture-weather/", "profile": "agriculture"},
-    {"pattern": "/alerts/", "profile": "alerts"},
-    {"pattern": "/map/", "profile": "map"},
-    {"pattern": "/climate-observatory/", "profile": "climate"}
+    {
+      "pattern": "/",
+      "profile": "home"
+    },
+    {
+      "pattern": "/weather/{slug}/",
+      "profile": "wilaya"
+    },
+    {
+      "pattern": "/world-capitals/{slug}/",
+      "profile": "capital"
+    },
+    {
+      "pattern": "/wilayas/",
+      "profile": "directory"
+    },
+    {
+      "pattern": "/arab-capitals/",
+      "profile": "directory"
+    },
+    {
+      "pattern": "/world-capitals/",
+      "profile": "directory"
+    },
+    {
+      "pattern": "/marine/",
+      "profile": "marine"
+    },
+    {
+      "pattern": "/agriculture-weather/",
+      "profile": "agriculture"
+    },
+    {
+      "pattern": "/alerts/",
+      "profile": "alerts"
+    },
+    {
+      "pattern": "/map/",
+      "profile": "map"
+    },
+    {
+      "pattern": "/climate-observatory/",
+      "profile": "climate"
+    }
   ],
   "content_rules": {
     "title": "Keep the main query and place name prominent; avoid concatenating every language variant.",
@@ -86,5 +344,50 @@
     "structured_data": "Use page-specific, factual terms; do not treat schema keywords as a substitute for visible content.",
     "hreflang": "Do not emit hreflang until equivalent, indexable French or English page URLs exist and link back to each other.",
     "sitemap": "Include only canonical, indexable URLs that return successful HTML responses."
+  },
+  "trend_research": {
+    "region": "DZ",
+    "observed_at": "2026-12-24",
+    "sources": [
+      {
+        "name": "Google Trends Trending Now Algeria",
+        "url": "https://trends.google.com/trending?geo=DZ&hl=ar",
+        "type": "live_trending_topics"
+      },
+      {
+        "name": "Google Trends data methodology",
+        "url": "https://support.google.com/trends/answer/4365533",
+        "type": "methodology"
+      }
+    ],
+    "observed_queries": [
+      {
+        "term": "météo",
+        "language": "fr",
+        "signal": "Google Trends Algeria live trending result; displayed 50K+ searches at observation",
+        "use_for": "home",
+        "confidence": "observed"
+      },
+      {
+        "term": "الطقس",
+        "language": "ar",
+        "signal": "Google Trends Algeria live trending result; displayed 20K+ searches at observation",
+        "use_for": "home",
+        "confidence": "observed"
+      },
+      {
+        "term": "météo demain",
+        "language": "fr",
+        "signal": "Weather-related rising query seen in recent Algeria trend snapshots; volume not independently verified",
+        "use_for": "home_and_wilaya",
+        "confidence": "directional"
+      }
+    ],
+    "limitations": [
+      "Trending Now is a short-lived trend signal, not a stable monthly keyword-volume estimate.",
+      "Google Trends interest is normalized and relative; it is not absolute search volume.",
+      "Only use a trend term when the target page visibly answers that intent.",
+      "Refresh observed trend terms periodically; do not treat this dated snapshot as live data."
+    ]
   }
 }

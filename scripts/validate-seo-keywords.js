@@ -83,6 +83,36 @@ for (const city of capitals) {
   if (page.canonical && canonicalOwners.has(page.canonical)) fail("Duplicate canonical: " + page.canonical);
   if (page.canonical) canonicalOwners.set(page.canonical, city.slug);
 }
+// Validate the dated Google Trends research snapshot without treating it as permanent volume data.
+const trends = db.trend_research;
+if (!trends || trends.region !== "DZ" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(trends.observed_at || "")) {
+  fail("Missing or invalid Algeria Google Trends research metadata.");
+}
+if (!Array.isArray(trends?.sources) || !trends.sources.some(source => /trends\\.google\\.com/.test(source.url || ""))) {
+  fail("Google Trends source URL is missing from trend_research.");
+}
+if (!Array.isArray(trends?.observed_queries) || !trends.observed_queries.length) {
+  fail("No observed Google Trends queries were recorded.");
+} else {
+  for (const item of trends.observed_queries) {
+    if (!item.term || !["ar", "fr", "en"].includes(item.language) || !item.signal) {
+      fail("Invalid observed Google Trends query record.");
+      continue;
+    }
+    if (item.use_for === "home" || item.use_for === "home_and_wilaya") {
+      if (!db.profiles.home[item.language]?.includes(item.term)) {
+        fail("Observed Trends query is not mapped to the homepage profile: " + item.term);
+      }
+    }
+  }
+}
+for (const placeType of ["wilaya", "capital"]) {
+  for (const locale of ["fr", "en"]) {
+    if (!Array.isArray(db.place_templates?.[placeType]?.[locale])) {
+      fail("Missing localized place keyword templates: " + placeType + "/" + locale);
+    }
+  }
+}
 if (errors.length) {
   console.error("Multilingual SEO validation failed:");
   for (const error of errors) console.error(" - " + error);

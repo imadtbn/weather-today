@@ -65,6 +65,9 @@ for (const city of cities) {
   const en = city.name_en || city.slug;
   const expected = ["météo " + fr, "weather in " + en + " today"];
   for (const term of expected) if (!page.page.keywords.includes(term)) fail("Missing localized wilaya keyword '" + term + "' on " + city.slug);
+  if (!/lang=["']fr["'][^>]*>Météo à/i.test(page.html) || !/lang=["']en["'][^>]*>Weather in/i.test(page.html)) {
+    fail("Missing visible French and English weather context on wilaya page: " + city.slug);
+  }
   if (page.canonical && canonicalOwners.has(page.canonical)) fail("Duplicate canonical: " + page.canonical);
   if (page.canonical) canonicalOwners.set(page.canonical, city.slug);
 }
@@ -74,6 +77,9 @@ for (const city of capitals) {
   const en = city.englishName || city.capital || city.slug;
   const expected = ["météo " + en, en + " weather"];
   for (const term of expected) if (!page.page.keywords.includes(term)) fail("Missing localized capital keyword '" + term + "' on " + city.slug);
+  if (!/lang=["']fr["'][^>]*>Météo à/i.test(page.html) || !/lang=["']en["'][^>]*>Weather in/i.test(page.html)) {
+    fail("Missing visible French and English weather context on capital page: " + city.slug);
+  }
   if (page.canonical && canonicalOwners.has(page.canonical)) fail("Duplicate canonical: " + page.canonical);
   if (page.canonical) canonicalOwners.set(page.canonical, city.slug);
 }

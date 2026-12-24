@@ -4,6 +4,7 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 
 const SITE_URL = 'https://imadtbn.github.io/weather-today/';
+const escapeHtml = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
 function optimizedImagePath(image, depth = 0) {
   const value = String(image || "").trim().replace(/^\.\//, "");
   if (!/^images\/[^/]+\.(?:jpe?g|png)$/i.test(value)) return "";
@@ -287,9 +288,9 @@ cities.forEach((city) => {
   const wilayaDir = path.join(rootDir, 'weather', city.slug);
   fs.mkdirSync(wilayaDir, { recursive: true });
 
-  const cityTitle = 'طقس ' + city.name + ' اليوم وغدًا في الجزائر | توقعات الطقس';
+  const cityTitle = 'طقس ' + city.name + ' اليوم وغدًا في الجزائر';
   const cityDescription = 'تعرّف على طقس ولاية ' + city.name + ' اليوم وغدًا في الجزائر، مع درجات الحرارة والتوقعات الساعية والأسبوعية واحتمالات الأمطار وسرعة الرياح.';
-  const cityHtmlTitle = cityTitle + ' | Weather Today';
+  const cityHtmlTitle = cityTitle + ' | الطقس اليوم';
   const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -440,7 +441,7 @@ worldCapitals.forEach((city) => {
   <meta name="description" content="${description}">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#0c5b8c">
-  <title>${capitalTitle} | Weather Today | الطقس اليوم</title>
+  <title>${capitalTitle} | الطقس اليوم</title>
   <link rel="canonical" href="${canonical}">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../../manifest.json">
@@ -448,7 +449,7 @@ worldCapitals.forEach((city) => {
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Weather Today | الطقس اليوم">
   <meta property="og:locale" content="ar">
-  <meta property="og:title" content="${capitalTitle} | Weather Today">
+  <meta property="og:title" content="${capitalTitle} | الطقس اليوم">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${canonical}">
   ${image ? '<meta property="og:image" content="https://imadtbn.github.io' + image + '">' : ''}
@@ -573,6 +574,24 @@ const directoryConfig = [
   }
 ];
 
+function renderCrawlableDirectoryLinks(cfg) {
+  let links = [];
+  let heading = '';
+  if (cfg.kind === 'wilayas') {
+    heading = 'روابط صفحات الطقس في ولايات الجزائر';
+    links = cities.map(city => ({ href: '../weather/' + encodeURIComponent(city.slug) + '/', label: city.name }));
+  } else if (cfg.kind === 'arab-capitals') {
+    heading = 'روابط صفحات الطقس في العواصم العربية';
+    links = capitals.map(city => ({ href: '../world-capitals/' + encodeURIComponent(city.slug) + '/', label: city.capital + ' - ' + city.country }));
+  } else if (cfg.kind === 'world-capitals') {
+    heading = 'روابط صفحات الطقس في عواصم العالم';
+    links = worldCapitals.map(city => ({ href: '../world-capitals/' + encodeURIComponent(city.slug) + '/', label: (city.capital || city.name || city.englishName) + ' - ' + (city.country || '') }));
+  }
+  if (!links.length) return '';
+  const items = links.map(link => '<li><a href="' + escapeHtml(link.href) + '">' + escapeHtml(link.label) + '</a></li>').join('');
+  return '<details class="content-section crawlable-directory-fallback"><summary>' + escapeHtml(heading) + '</summary><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.5rem;padding-inline-start:1.25rem">' + items + '</ul></details>';
+}
+
 directoryConfig.forEach((cfg) => {
   const dirPath = path.join(rootDir, cfg.folder);
   fs.mkdirSync(dirPath, { recursive: true });
@@ -584,7 +603,7 @@ directoryConfig.forEach((cfg) => {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="${cfg.intro}">
   <meta name="theme-color" content="#0c5b8c">
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="robots" content="${['world-search', 'favorites'].includes(cfg.kind) ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
   <link rel="canonical" href="https://imadtbn.github.io/weather-today/${cfg.folder}/">
   ${buildSeoJsonLd({
     name: cfg.title,
@@ -650,6 +669,7 @@ directoryConfig.forEach((cfg) => {
       <div id="page-content" class="feature-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"></div>
       <div id="page-status" class="migration-notice" role="status" aria-live="polite" hidden></div>`}
     </section>
+    ${renderCrawlableDirectoryLinks(cfg)}
     <script type="application/json" id="city-data">${JSON.stringify(cities)}</script>
     <script type="application/json" id="capital-data">${JSON.stringify(capitals)}</script>
     ${cfg.kind === 'world-capitals' ? `<script type="application/json" id="world-capitals-data">${JSON.stringify(worldCapitals)}</script>` : ''}
@@ -976,7 +996,7 @@ directoryConfig.forEach((cfg) => {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="قراءة الطقس العالمي والتوقعات لأي موقع حول العالم عبر Open-Meteo API.">
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="robots" content="noindex,follow">
   <link rel="canonical" href="https://imadtbn.github.io/weather-today/global-weather/">
   ${buildSeoJsonLd({
     name: 'الطقس العالمي | Weather Today | الطقس اليوم',
@@ -1281,14 +1301,11 @@ console.log('Build completed successfully!');
     '/wilayas/',
     '/arab-capitals/',
     '/world-capitals/',
-    '/world-search/',
     '/map/',
     '/climate-observatory/',
     '/agriculture-weather/',
     '/alerts/',
-    '/favorites/',
-    '/marine/',
-    '/global-weather/'
+    '/marine/'
   ];
 
   // Individual Algerian wilaya pages are statically generated at /weather/{slug}/.
@@ -1305,7 +1322,6 @@ console.log('Build completed successfully!');
     ...cities.map(city => '/weather/' + city.slug + '/'),
     ...worldCapitals.map(city => '/world-capitals/' + city.slug + '/')
   ])];
-  const today = new Date().toISOString().slice(0, 10);
   const escapeXml = value => String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -1314,8 +1330,7 @@ console.log('Build completed successfully!');
     .replace(/'/g, '&apos;');
 
   const entries = routes.map(route =>
-    '  <url>\n    <loc>' + escapeXml(siteBase + route) + '</loc>\n' +
-    '    <lastmod>' + today + '</lastmod>\n  </url>'
+    '  <url>\n    <loc>' + escapeXml(siteBase + route) + '</loc>\n  </url>'
   ).join('\n');
 
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +

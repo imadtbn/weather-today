@@ -37,6 +37,8 @@ jobs:
         run: node scripts/validate-image-assets.js
       - name: Validate generated city pages, SEO, ads and sitemap
         run: node scripts/validate-static-build.js
+      - name: Validate crawlability, canonical URLs, robots and orphan-page links
+        run: node scripts/validate-crawl-indexing.js
       - name: Validate Arabic, French and English keyword mapping
         run: node scripts/validate-seo-keywords.js
       - name: Run comprehensive repository verification

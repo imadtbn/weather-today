@@ -30,7 +30,7 @@ for (const entry of searchIndex) {
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const manifest = readJson("precache-manifest.json");
-const expectedRoutes = 12 + cities.length + world.length;
+const expectedRoutes = 9 + cities.length + world.length;
 
 if (cities.length !== 69 || new Set(cities.map(city => city.slug)).size !== 69) fail("Expected 69 unique wilaya records.");
 if (arab.length !== 22 || new Set(arab.map(city => city.slug)).size !== 22) fail("Expected 22 unique Arab-capital records.");

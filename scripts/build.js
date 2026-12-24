@@ -52,7 +52,7 @@ function applySeoKeywordProfile(html, relativePath) {
       values = { name_ar: name, name_fr: city.englishName || name, name_en: city.englishName || name };
     }
   }
-  const routePath = normalized === 'index.html' ? '/' : '/' + normalized.replace(/index\\.html$/, '');
+  const routePath = normalized === 'index.html' ? '/' : '/' + normalized.replace(/index\.html$/, '');
   const mappedRoute = SEO_KEYWORD_DB.page_mapping.find(entry => {
     if (!entry.pattern.includes('{slug}')) return entry.pattern === routePath;
     const [prefix, suffix = ''] = entry.pattern.split('{slug}');

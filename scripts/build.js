@@ -53,11 +53,13 @@ function applySeoKeywordProfile(html, relativePath) {
     }
   }
   if (!profile || !SEO_KEYWORD_DB.profiles[profile]) return html;
-  const additions = Object.values(SEO_KEYWORD_DB.profiles[profile]).flat();
-  if (profile === 'wilaya' || profile === 'capital') {
-    additions.push(...Object.values(SEO_KEYWORD_DB.place_templates[profile]).flatMap(templates => renderSeoKeywordTemplates(templates, values)));
-    additions.push(...renderSeoKeywordTemplates(SEO_KEYWORD_DB.profiles[profile].ar, values));
-  }
+  const additions = (profile === 'wilaya' || profile === 'capital')
+    ? [
+        ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.profiles[profile].ar, values),
+        ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates[profile].fr, values),
+        ...renderSeoKeywordTemplates(SEO_KEYWORD_DB.place_templates[profile].en, values)
+      ]
+    : Object.values(SEO_KEYWORD_DB.profiles[profile]).flat();
   const scriptPattern = /(<script[^>]*type=["']application\\/ld\\+json["'][^>]*>)([\\s\\S]*?)(<\\/script>)/i;
   const match = html.match(scriptPattern);
   if (!match) return html;

@@ -42,7 +42,9 @@ function getPage(pathname) {
   const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i)?.[1];
   const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];
   if (!title) fail("Missing title: " + pathname);
-  if (!description || description.length < 70) warn("Short or missing description: " + pathname);
+  if (title && title.length > 75) warn("Long title (" + title.length + " chars): " + pathname);
+  if (!description || description.length < 90) warn("Short or missing description: " + pathname);
+  if (description && description.length > 180) warn("Long description (" + description.length + " chars): " + pathname);
   if (!canonical) fail("Missing canonical: " + pathname);
   if (!page.keywords.some(term => /الطقس|طقس/.test(term))) fail("Arabic intent missing from schema keywords: " + pathname);
   if (!page.keywords.some(term => /météo/i.test(term))) fail("French intent missing from schema keywords: " + pathname);
@@ -57,12 +59,29 @@ if (home) {
     if (!terms[locale].some(term => home.page.keywords.includes(term))) warn("Home page does not expose a mapped " + locale + " keyword in Schema.org.");
   }
 }
+if (home) {
+  if (!/الطقس اليوم وغدًا في الجزائر والعالم/.test(home.title || "")) {
+    fail("Homepage title does not express the primary Algeria today/tomorrow weather intent.");
+  }
+  if (!/الطقس اليوم وغدًا في الجزائر والعالم/.test(home.html)) {
+    fail("Homepage description/visible copy is missing the primary weather intent.");
+  }
+}
 const canonicalOwners = new Map();
 for (const city of cities) {
   const page = getPage("weather/" + city.slug);
   if (!page) continue;
   const fr = city.name_fr || city.name;
   const en = city.name_en || city.slug;
+  if (!page.title.includes("طقس " + city.name + " اليوم وغدًا")) {
+    fail("City title does not target today's and tomorrow's weather: " + city.slug);
+  }
+  if (!page.html.includes("تابع طقس ولاية " + city.name + " اليوم وغدًا")) {
+    fail("Missing visible Arabic forecast context for today/tomorrow: " + city.slug);
+  }
+  if (!page.html.includes("aujourd’hui et demain") || !page.html.includes("today and tomorrow")) {
+    fail("Missing localized today/tomorrow context for city page: " + city.slug);
+  }
   const expected = ["météo " + fr, "weather in " + en + " today"];
   for (const term of expected) if (!page.page.keywords.includes(term)) fail("Missing localized wilaya keyword '" + term + "' on " + city.slug);
   if (!/lang=["']fr["'][^>]*>Météo à/i.test(page.html) || !/lang=["']en["'][^>]*>Weather in/i.test(page.html)) {
@@ -75,6 +94,12 @@ for (const city of capitals) {
   const page = getPage("world-capitals/" + city.slug);
   if (!page) continue;
   const en = city.englishName || city.capital || city.slug;
+  if (!page.title.includes("طقس " + (city.capital || city.name || city.englishName) + " اليوم وغدًا")) {
+    fail("Capital title does not target today's and tomorrow's weather: " + city.slug);
+  }
+  if (!page.html.includes("اليوم وغدًا") || !page.html.includes("aujourd’hui et demain") || !page.html.includes("today and tomorrow")) {
+    fail("Missing multilingual today/tomorrow forecast context for capital page: " + city.slug);
+  }
   const expected = ["météo " + en, en + " weather"];
   for (const term of expected) if (!page.page.keywords.includes(term)) fail("Missing localized capital keyword '" + term + "' on " + city.slug);
   if (!/lang=["']fr["'][^>]*>Météo à/i.test(page.html) || !/lang=["']en["'][^>]*>Weather in/i.test(page.html)) {
